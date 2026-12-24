@@ -1,0 +1,21 @@
+import { Sequelize } from 'sequelize';
+import 'dotenv/config';
+
+
+const sequelize = new Sequelize(
+  process.env.DB_NAME,
+  process.env.DB_USER,
+  process.env.DB_PASS,
+  {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT) || 3306,
+    dialect: 'mysql',
+    define: {
+    charset: "utf8",
+    collate: "utf8_general_ci",
+    timestamps: true
+  }
+  }
+);
+
+export default sequelize;
