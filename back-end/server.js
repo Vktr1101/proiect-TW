@@ -6,6 +6,7 @@ import passport from 'passport';
 import 'dotenv/config';
 import { db } from './models/index.js';
 import router from './routes/index.js';
+import { errorHandler, notFoundHandler } from './config/errors.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,17 +28,16 @@ app.use(cors({
         "PATCH",
         "DELETE",
     ]
-})
-);
+}));
 
 // Sesiunea e folosita doar in timpul login-ului cu Google (verificarea "state")
-// Dupa login, utilizatorul este recunoscut dupa JWT-ul din cookie.
+// Dupa login, utilizatorul este recunoscut dupa JWT-ul din cookie
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: { httpOnly: true, sameSite: 'lax', maxAge: 10 * 60 * 1000 }
-}))
+}));
 app.use(express.json());
 app.use(cookieParser());
 
@@ -54,10 +54,17 @@ app.get("/reset", async (req, res) => {
         console.log(err);
         return res.status(500).send(`Eroare la resetarea bazei de date: ${err}!`);
     }
-})
+});
 
 app.use("/api", router);
 
+// Raman ultimele, dupa toate rutele
+app.use(notFoundHandler);
+app.use(errorHandler);
+
 app.listen(PORT, () => {
-    console.log(`Back-ul ruleaza la: http://localhost:${PORT}`);
-})
+    console.log(`Serverul ruleaza la: http://localhost:${PORT}`);
+});
+
+// Folosit de teste
+export default app;

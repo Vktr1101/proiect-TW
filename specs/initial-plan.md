@@ -124,8 +124,8 @@ Toate tabelele au `id` (cheie primară, auto-increment), `createdAt` și `update
 | Zonă | Endpointuri |
 |---|---|
 | Autentificare | `GET /auth/google`, `/auth/google/callback`, `/auth/me`; `POST /auth/logout` |
-| Proiecte | `GET, POST /projects`; `GET, PATCH, DELETE /projects/:id` |
-| Membri | `GET, POST /projects/:id/members`; `PATCH, DELETE /projects/:id/members/:userId` |
+| Proiecte (făcut) | `GET /projects/all`; `POST /projects/create`; `GET /projects/:id/details`; `PATCH /projects/:id/update`; `DELETE /projects/:id/delete` |
+| Membri (făcut) | `GET /projects/:id/members/all`; `POST .../members/add`; `PATCH .../members/:userId/change-role`; `DELETE .../members/:userId/remove` |
 | Panouri | `GET, POST /projects/:id/boards`; `GET, PATCH, DELETE /boards/:id`; `PATCH /boards/:id/columns` |
 | Sarcini | `GET /projects/:id/tasks`; `POST /boards/:id/tasks`; `GET, PATCH, DELETE /tasks/:id` |
 | Tranziții | `POST /tasks/:id/transitions` cu `{to, version, reason?}` |
@@ -133,6 +133,7 @@ Toate tabelele au `id` (cheie primară, auto-increment), `createdAt` și `update
 | Timp real | `GET /projects/:id/events` |
 | Sărbători | `GET /holidays/:year` |
 
+- **Regulă pentru rute:** fiecare rută are propriul nume, care spune ce face, chiar dacă metoda diferă. Rutele încă nefăcute din tabel primesc astfel de nume când le scriem.
 - Un membru se adaugă după email, după ce s-a autentificat cel puțin o dată.
 - `PATCH /tasks/:id` nu acceptă `status`.
 - Lista de sarcini are filtre (`status`, `assigneeId`, `q`, `dueBefore`), sortare (`sort`, `order`) și paginare (`page`, `limit`, maximum 100).
@@ -149,8 +150,10 @@ proiect-TW/
 │   ├── config/
 │   │   ├── auth.js           # client Google, JWT, verificarea sesiunii
 │   │   ├── db.js             # neschimbat
+│   │   ├── errors.js         # formatul comun al erorilor
 │   │   ├── events.js         # conexiunile SSE
-│   │   └── transitions.js    # tabelul de stări
+│   │   ├── transitions.js    # tabelul de stări
+│   │   └── validation.js     # reguli comune de validare
 │   ├── controllers/
 │   │   ├── activity.js
 │   │   ├── board.js
@@ -177,7 +180,8 @@ proiect-TW/
 │   │   ├── event.js
 │   │   ├── holiday.js
 │   │   ├── index.js
-│   │   ├── project.js        # și membrii
+│   │   ├── member.js
+│   │   ├── project.js
 │   │   └── task.js           # și comentarii, istoric, tranziții
 │   ├── tests/                # teste de unitate și integrare
 │   ├── load/                 # k6 și scriptul cu 20 de clienți SSE
@@ -185,7 +189,8 @@ proiect-TW/
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── seed.js               # date de test
-│   └── server.js
+│   ├── server.js
+│   └── vitest.config.js      # setările testelor
 └── front-end/                # restul structurii din src/ se stabilește la M3
     ├── e2e/                  # test Playwright
     ├── public/               # iconul paginii
@@ -209,7 +214,7 @@ Față de modelul dat apar în plus doar `tests/`, `load/`, `seed.js` și `.env.
 Cum circulă o cerere: `routes` → verificarea sesiunii → verificarea rolului → `controllers` → `models`. După salvare, `config/events.js` anunță membrii.
 
 **Biblioteci noi**
-- back-end: `google-auth-library`, `jsonwebtoken`, `cookie-parser`, `zod`, `helmet`, `express-rate-limit`
+- back-end: `passport`, `passport-google-oauth20`, `express-session`, `jsonwebtoken`, `cookie-parser`, `zod`, `helmet`, `express-rate-limit`
 - teste: `vitest`, `@vitest/coverage-v8`, `supertest`, `@playwright/test`; k6 se instalează separat
 
 **Secrete:** fișiere precum `cred-spring.json` din modelul dat nu se pun în git. Aici toate cheile stau în `.env`.
@@ -264,7 +269,7 @@ Un ADR are o pagină: problemă, alternative, alegere, test, limite.
 | Încărcare | `k6 run load/api.js`, `node load/rtm-clients.js` |
 
 - **Date de test:** `/reset`, apoi vă autentificați o dată cu Google, apoi `node seed.js`. Seed-ul adaugă conturile reale existente ca manageri în proiectul demo.
-- **Teste:** `server.js` exportă `app`. Testele pornesc cu `PORT=0` (port liber ales automat) și cu o bază separată, setată prin `DB_NAME`, ca să nu șteargă datele de lucru.
+- **Teste:** `server.js` exportă `app`. `vitest.config.js` setează singur un port liber și baza separată `tw_db_test`, creată automat, ca testele să nu șteargă datele de lucru.
 
 ## 10. Etape
 
@@ -282,7 +287,7 @@ Fluxurile de descris:
 
 ### M2: Backend și teste
 5. Login cu Google, sesiune, verificarea rolurilor, tratarea erorilor.
-6. Proiecte, membri, panouri, coloane.
+6. Proiecte și membri **(făcut)**; panouri, coloane.
 7. Sarcini cu versiune, filtre, paginare, tranziții, comentarii, istoric.
 8. SSE.
 9. Nager.Date.
