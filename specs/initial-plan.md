@@ -186,9 +186,23 @@ proiect-TW/
 │   ├── package-lock.json
 │   ├── seed.js               # date de test
 │   └── server.js
-└── front-end/                # structura din src/ se stabilește la M3
-    └── e2e/                  # test Playwright
+└── front-end/                # restul structurii din src/ se stabilește la M3
+    ├── e2e/                  # test Playwright
+    ├── public/               # iconul paginii
+    └── src/
+        ├── assets/           # imagini
+        ├── pages/
+        │   └── Login/        # Login.jsx + Login.css
+        ├── App.jsx           # rutele
+        └── main.jsx
 ```
+
+### Regulă pentru componentele din front-end
+
+Se aplică oricărei componente noi: pagină, cartonaș, dialog etc.
+
+- **Are nevoie de CSS propriu:** primește un folder cu numele ei, în care stau ambele fișiere, de exemplu `pages/Login/Login.jsx` și `pages/Login/Login.css`.
+- **Nu are nevoie de CSS propriu** (poate folosi stilurile altora): rămâne un singur fișier `.jsx`, fără folder.
 
 Față de modelul dat apar în plus doar `tests/`, `load/`, `seed.js` și `.env.example`, toate necesare pentru livrabilele cerute.
 

@@ -1,18 +1,52 @@
 import express from 'express';
 import cors from 'cors';
+import session from 'express-session';
+import cookieParser from 'cookie-parser';
+import passport from 'passport';
 import 'dotenv/config';
 import { db } from './models/index.js';
+import router from './routes/index.js';
 
 const app = express();
-app.use(cors());
-app.use(express.json());
-
 const PORT = process.env.PORT || 3000;
+
+app.use(cors({
+    origin: process.env.ORIGIN_SITE,
+    credentials: true,
+    allowedHeaders: [
+        "Content-Type",
+        // "Authorization",
+        // "Access-Control-Allow-Methods",
+        // "Access-Control-Request-Headers",
+        // "Access-Control-Allow-Origin"
+    ],
+    methods: [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+    ]
+})
+);
+
+// Sesiunea e folosita doar in timpul login-ului cu Google (verificarea "state")
+// Dupa login, utilizatorul este recunoscut dupa JWT-ul din cookie.
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: 'lax', maxAge: 10 * 60 * 1000 }
+}))
+app.use(express.json());
+app.use(cookieParser());
+
+app.use(passport.initialize());
 
 app.get("/reset", async (req, res) => {
     try {
         await db.sync({
-            alter: true,
+            // alter: true,
             force: true
         })
         return res.status(200).send("Baza de date a fost resetata cu succes!");
@@ -22,7 +56,7 @@ app.get("/reset", async (req, res) => {
     }
 })
 
-// app.use("/api", router);
+app.use("/api", router);
 
 app.listen(PORT, () => {
     console.log(`Back-ul ruleaza la: http://localhost:${PORT}`);
