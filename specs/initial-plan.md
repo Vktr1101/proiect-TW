@@ -27,7 +27,7 @@ Aplicație în care echipele gestionează proiecte, panouri, sarcini și comenta
 - `config/db.js` rămâne neschimbat, cu `utf8`. Diacriticele merg, emoji-urile nu. Fără o verificare, un emoji într-un comentariu ar produce o eroare 500, deci serverul le respinge cu 400. Din numele venit de la Google le eliminăm.
 - `/reset` rămâne în `server.js` și se comentează după folosire. Trebuie comentată înainte de predare și de testele de încărcare, pentru că șterge toată baza fără autentificare.
 - `package.json` rămâne fără scripturi noi. Comenzile se scriu în README (secțiunea 9).
-- `cors()` se scoate: Vite trimite `/api` prin proxy, iar în producție Express servește interfața construită. Totul are aceeași origine.
+- `cors()` acceptă doar adresa din `ORIGIN_SITE`, cu cookie-uri.
 
 ## 2. Roluri și reguli
 
@@ -126,16 +126,12 @@ Toate tabelele au `id` (cheie primară, auto-increment), `createdAt` și `update
 | Autentificare | `GET /auth/google`, `/auth/google/callback`, `/auth/me`; `POST /auth/logout` |
 | Proiecte (făcut) | `GET /projects/all`; `POST /projects/create`; `GET /projects/:id/details`; `PATCH /projects/:id/update`; `DELETE /projects/:id/delete` |
 | Membri (făcut) | `GET /projects/:id/members/all`; `POST .../members/add`; `PATCH .../members/:userId/change-role`; `DELETE .../members/:userId/remove` |
-| Panouri | `GET, POST /projects/:id/boards`; `GET, PATCH, DELETE /boards/:id`; `PATCH /boards/:id/columns` |
-| Sarcini | `GET /projects/:id/tasks`; `POST /boards/:id/tasks`; `GET, PATCH, DELETE /tasks/:id` |
-| Tranziții | `POST /tasks/:id/transitions` cu `{to, version, reason?}` |
-| Comentarii, istoric | `GET, POST /tasks/:id/comments`; `GET /tasks/:id/history` |
-| Timp real | `GET /projects/:id/events` |
-| Sărbători | `GET /holidays/:year` |
 
-- **Regulă pentru rute:** fiecare rută are propriul nume, care spune ce face, chiar dacă metoda diferă. Rutele încă nefăcute din tabel primesc astfel de nume când le scriem.
+Rutele pentru panouri, sarcini, comentarii, istoric, timp real și sărbători sunt în `docs/architecture.md`, la „Proiectate”.
+
+- **Regulă pentru rute:** fiecare rută are propriul nume, care spune ce face, chiar dacă metoda diferă.
 - Un membru se adaugă după email, după ce s-a autentificat cel puțin o dată.
-- `PATCH /tasks/:id` nu acceptă `status`.
+- Editarea unei sarcini nu acceptă `status`; starea se schimbă doar prin `change-status`.
 - Lista de sarcini are filtre (`status`, `assigneeId`, `q`, `dueBefore`), sortare (`sort`, `order`) și paginare (`page`, `limit`, maximum 100).
 - Erorile au forma `{ "error": { "code", "message", "details" } }`: 400 validare, 401 neautentificat, 403 rol insuficient, 404 inexistent sau proiect străin, 409 conflict, 422 regulă încălcată.
 
@@ -275,9 +271,9 @@ Un ADR are o pagină: problemă, alternative, alegere, test, limite.
 
 ### M1: Analiză și schelet
 1. Modelele și relațiile; verificarea tabelelor cu `/reset`. **(făcut)**
-2. `seed.js` și `.env.example`.
-3. Pentru predarea M1: cerințele, schema, API-ul, planul de teste, modelul de sarcină și alternativele pentru RTM și STA, pornind de la acest plan.
-4. O pagină React care apelează back-end-ul.
+2. `seed.js` și `.env.example`. **(făcut)**
+3. Cerințele, arhitectura, planul de teste, modelul de sarcină și alternativele pentru RTM și STA. **(făcut, în `docs/`)**
+4. O pagină React care apelează back-end-ul. **(făcut: login)**
 
 Fluxurile de descris:
 - managerul creează proiectul, adaugă membri și un panou;

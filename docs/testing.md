@@ -36,6 +36,7 @@ Alte variante utile:
 | `tests/helpers.js` | funcții folosite de toate testele |
 | `tests/project.test.js` | 19 teste pentru proiecte |
 | `tests/member.test.js` | 13 teste pentru membri |
+| `coverage/` | raportul generat automat; vezi [mai jos](#folderul-coverage) |
 
 Vitest rulează singur orice fișier care se termină în `.test.js`.
 
@@ -118,9 +119,75 @@ it('un nemembru nu vede si nu modifica membrii', async () => {
 
 Rezultatul din 25 decembrie 2026: 82,89% statement și 62,33% branch.
 
-Varianta detaliată, cu liniile colorate, este în `back-end/coverage/index.html`, pe care o deschizi în browser. Folderul se regenerează la fiecare rulare cu `--coverage` și nu se pune în git.
+Varianta detaliată, cu liniile colorate, este în [folderul `coverage`](#folderul-coverage).
 
 `config/db.js` este exclus, pentru că este doar configurare. Coverage-ul arată că o linie a fost executată, nu că face ce trebuie.
+
+## Folderul `coverage`
+
+`back-end/coverage/` este raportul creat de Vitest la fiecare rulare cu `--coverage`. Arată, linie cu linie, ce cod din back-end a fost executat de teste. Nu conține cod scris de noi, iar aplicația nu are nevoie de el.
+
+### Structura
+
+```
+coverage/
+├── index.html               # pagina principală; de aici se începe
+├── back-end/                # câte o pagină pentru fiecare fișier din cod
+│   ├── index.html           # sumarul pentru server.js
+│   ├── server.js.html
+│   ├── config/              # auth, errors, validation
+│   ├── controllers/         # activity, index, member, project
+│   ├── models/              # cele 8 modele și index
+│   └── routes/              # auth, index, member, project
+├── coverage-final.json      # datele brute, din care se face raportul
+├── clover.xml               # aceleași rezultate, pentru unelte automate
+└── fișiere .css, .js, .png, .woff2   # aspectul și butoanele paginilor
+```
+
+Structura din `coverage/back-end/` o copiază pe cea a codului: `routes/auth.js` are pagina `routes/auth.js.html`. Fiecare folder are și un `index.html` cu sumarul lui.
+
+| Fișiere ajutătoare | Rol |
+|---|---|
+| `base.css`, `prettify.css`, `theme.js` | aspectul și tema (deschisă sau închisă) |
+| `prettify.js` | colorează codul |
+| `sorter.js` | sortarea și filtrarea tabelului |
+| `block-navigation.js` | saltul între zonele netestate |
+| `tooltip.js`, `init.js` | explicațiile la click și pornirea scripturilor |
+| `favicon.png`, `sort-arrow-sprite.png` | imagini |
+| `readex-pro.woff2`, `readex-pro-license.txt` | fontul și licența lui |
+
+### Cum îl citești
+
+1. Deschide `back-end/coverage/index.html` în browser.
+2. Alege un folder, apoi un fișier.
+3. Apasă `n` pentru următoarea zonă netestată și `p` pentru cea dinainte.
+
+| Ce vezi lângă sau în cod | Ce înseamnă |
+|---|---|
+| `34x` | linia a fost executată de 34 de ori |
+| roșu | instrucțiune sau funcție neexecutată de niciun test |
+| galben | o ramură neîncercată |
+| `I` | condiția `if` nu a fost niciodată adevărată |
+| `E` | condiția `if` a fost mereu adevărată, deci varianta `else` nu a fost încercată |
+
+### Ce arată raportul acum
+
+| Folder | Statement | Branch | Observație |
+|---|---:|---:|---|
+| `controllers` | 99,06% | 96,15% | regulile pentru proiecte și membri sunt testate aproape complet |
+| `models` | 100% | fără ramuri | procentul spune puțin: modelele sunt doar definiții, executate la pornire |
+| `config` | 74,64% | 56,41% | lipsește partea de Google din `auth.js` |
+| `server.js` | 72,22% | 50% | lipsește ruta `/reset` |
+| `routes` | 52,17% | 0% | toate ramurile sunt în `auth.js`, la login-ul cu Google |
+
+Cel mai mult ar ajuta testele pentru login-ul cu Google: acolo sunt cele mai multe ramuri neîncercate.
+
+### De știut
+
+- Folderul nu se pune în git; este trecut în `back-end/.gitignore`. Fiecare și-l generează local.
+- Se poate șterge oricând și nu se modifică de mână, pentru că se rescrie la următoarea rulare.
+- `coverage-final.json` și `clover.xml` conțin căile complete de pe calculatorul nostru. Dacă trimitem raportul cuiva, ajung paginile HTML, fără aceste două fișiere.
+- Ce fișiere intră în raport se alege în `vitest.config.js`, la `coverage`. `seed.js` și testele nu sunt incluse.
 
 ## Ce nu este testat încă
 
@@ -132,6 +199,20 @@ Varianta detaliată, cu liniile colorate, este în `back-end/coverage/index.html
 | Ruta `/reset` | mic; se comentează înainte de predare |
 
 Testele pentru panouri, sarcini și timp real, testul end-to-end și testul de încărcare se adaugă odată cu funcțiile respective.
+
+## Planul de teste
+
+| Tip | Ce verifică | Unelte | Etapă |
+|---|---|---|---|
+| Unitate | tabelul de tranziții: cele 25 de perechi de stări, pe roluri | Vitest | M2 |
+| Integrare | rutele, permisiunile, validarea și ce rămâne în bază | Vitest, supertest | proiecte și membri făcute; restul M2 |
+| Concurență | două editări cu aceeași versiune: una reușește, una primește 409 | Vitest | M2 |
+| Servicii externe | Google și Nager.Date simulate: răspuns bun, eroare, timeout | Vitest | M2 |
+| Timp real | acces, propagare și reconectare cu 20 de clienți | script Node | M2 acces, M3 măsurători |
+| End-to-end | o sarcină mutată într-un browser apare în celălalt | Playwright | M3 |
+| Încărcare | 10, 20 și 40 de utilizatori; vezi [capacity.md](capacity.md) | k6 | M3 |
+
+Fiecare invariantă din [requirements.md](requirements.md) trebuie să aibă cel puțin un test.
 
 ## Dacă ceva nu merge
 

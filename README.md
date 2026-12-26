@@ -1,1 +1,69 @@
-# proiect-TW
+# Spațiu colaborativ de proiect
+
+Aplicație web în care echipele gestionează proiecte, sarcini și comentarii într-un panou comun, cu actualizări în timp real. Proiect pentru Tehnologii Web 2026–2027, Tema 2 (pachetele RTM și STA).
+
+**Echipa:** [Vktr1101](https://github.com/Vktr1101), [PaulO-ltean](https://github.com/PaulO-ltean)
+
+**Stadiu:** funcționează autentificarea cu Google și API-ul pentru proiecte și membri. Panourile, sarcinile și timpul real urmează.
+
+## Tehnologii
+
+React, Vite, Node.js, Express, Sequelize, MySQL, Google OAuth2.
+
+## Instalare
+
+Ai nevoie de Node.js LTS, un server MySQL 8 sau mai nou și un client OAuth în Google Cloud Console.
+
+1. Instalează pachetele:
+   ```bash
+   cd back-end && npm i
+   cd ../front-end && npm i
+   ```
+2. Copiază `back-end/.env.example` ca `back-end/.env` și completează valorile.
+3. În Google Cloud Console, adaugă la clientul OAuth adresa de redirect `http://localhost:3000/api/auth/google/callback`.
+4. Creează baza de date și tabelele rulând [docs/db-schema.sql](docs/db-schema.sql) în MySQL sau cu ruta `GET /reset` din `server.js`.
+
+## Rulare
+
+În două terminale:
+
+```bash
+cd back-end && npx nodemon server.js
+cd front-end && npm run dev
+```
+
+Deschide `http://localhost:5173`. Folosește `localhost`, nu `127.0.0.1`.
+
+## Date de test
+
+Autentifică-te o dată în aplicație, apoi rulează în `back-end/`:
+
+```bash
+node seed.js
+```
+
+Scriptul creează 3 proiecte demo și te adaugă ca manager în ele. Nu șterge nimic, iar dacă datele există deja, se oprește.
+
+## Teste
+
+În `back-end/`, cu MySQL pornit:
+
+```bash
+npx vitest run --coverage
+```
+
+Testele folosesc baza separată `tw_db_test`, creată automat.
+
+Testul de încărcare, testul end-to-end și rularea în mod producție se adaugă la M3.
+
+## Documentație
+
+| Fișier | Conținut |
+|---|---|
+| [requirements.md](docs/requirements.md) | roluri, reguli, fluxuri și criterii de acceptare |
+| [architecture.md](docs/architecture.md) | componente, schema bazei, API, securitate |
+| [adr/](docs/adr/) | deciziile importante și alternativele |
+| [projects-members.md](docs/projects-members.md) | API-ul pentru proiecte și membri, testare în Yaak |
+| [testing.md](docs/testing.md) | testele, coverage și planul de teste |
+| [capacity.md](docs/capacity.md) | modelul de sarcină și testul de încărcare |
+| [db-schema.sql](docs/db-schema.sql) | crearea bazei de date |
