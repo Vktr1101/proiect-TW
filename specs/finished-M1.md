@@ -59,7 +59,7 @@ Lista vine din `00-general-specifications.md` (secțiunea 10) și din fișa teme
 
 ## 3. Ce mai avem noi de făcut pentru M1
 
-- [ ] **Commit și push** pentru documentele, `seed.js` și `.env.example`.
+- [x] **Commit și push** pentru documentele, `seed.js` și `.env.example` (commit `fb38698`).
 - [ ] **Citit toate documentele, amândoi.** La susținere trebuie să le putem explica.
 - [ ] **Verificat cifrele alese de noi**, nu impuse de temă: o cerere la 3 secunde, ponderea operațiilor, nivelurile 10/20/40, țintele de 300 și 500 ms ([capacity.md](../docs/capacity.md)).
 - [ ] **Întrebat profesorul:**

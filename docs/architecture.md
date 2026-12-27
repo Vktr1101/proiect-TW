@@ -14,10 +14,10 @@ flowchart LR
 | Parte | Tehnologie | Stare |
 |---|---|---|
 | Interfață | React, Vite, React Router | pagina de login |
-| API | Node.js, Express | autentificare, proiecte, membri |
+| API | Node.js, Express | toate rutele implementate |
 | Bază de date | MySQL, Sequelize | toate cele 8 tabele |
-| Timp real | Server-Sent Events | proiectat |
-| Servicii externe | Google OAuth2, Nager.Date | Google făcut, Nager.Date proiectat |
+| Timp real | Server-Sent Events | back-end făcut (emitere după commit + închidere la revocare) |
+| Servicii externe | Google OAuth2, Nager.Date | ambele făcute în back-end |
 
 ## Drumul unei cereri
 
@@ -77,13 +77,6 @@ Adresa de bază este `/api`. Fiecare rută are propriul nume, ca să fie ușor d
 | POST | `/projects/:projectId/members/add` | manager |
 | PATCH | `/projects/:projectId/members/:userId/change-role` | manager |
 | DELETE | `/projects/:projectId/members/:userId/remove` | manager |
-
-Detalii în [projects-members.md](projects-members.md).
-
-### Proiectate
-
-| Metodă | Rută | Cine |
-|---|---|---|
 | GET | `/projects/:projectId/boards/all` | membru |
 | POST | `/projects/:projectId/boards/create` | manager |
 | GET | `/boards/:boardId/details` | membru |
@@ -95,12 +88,18 @@ Detalii în [projects-members.md](projects-members.md).
 | GET | `/tasks/:taskId/details` | membru |
 | PATCH | `/tasks/:taskId/update` | autor, responsabil sau manager |
 | POST | `/tasks/:taskId/change-status` | după tabelul de tranziții |
-| DELETE | `/tasks/:taskId/delete` | manager |
+| GET | `/tasks/:taskId/history` | membru |
 | GET | `/tasks/:taskId/comments/all` | membru |
 | POST | `/tasks/:taskId/comments/add` | membru |
-| GET | `/tasks/:taskId/history` | membru |
+| DELETE | `/tasks/:taskId/delete` | manager |
 | GET | `/projects/:projectId/events` | membru (flux SSE) |
 | GET | `/holidays/:year` | logat |
+
+Detalii pentru proiecte și membri în [projects-members.md](projects-members.md).
+
+### Proiectate
+
+Toate rutele proiectate pentru M2 au fost implementate.
 
 - `tasks/all` acceptă filtrele `status`, `assigneeId`, `q`, `dueBefore`, sortarea `sort` și `order` și paginarea `page` și `limit` (maximum 100).
 - `update` și `change-status` cer `version`. `update` nu acceptă `status`.

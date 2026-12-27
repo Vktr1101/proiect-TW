@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { db, Project, ProjectMember } from '../models/index.js';
 import { ApiError } from '../config/errors.js';
+import { disconnectProject, emitProjectEvent } from '../config/events.js';
 import { requiredText, optionalText } from '../config/validation.js';
 import activity from './activity.js';
 
@@ -79,12 +80,15 @@ const update = async (req, res) => {
         });
         return current;
     });
-    return res.status(200).json(toResponse(project, req.membership.role));
+    const response = toResponse(project, req.membership.role);
+    emitProjectEvent(project.id, 'PROJECT_UPDATED', { id: response.id, name: response.name, description: response.description });
+    return res.status(200).json(response);
 };
 
 // Sterge si membrii, panourile, sarcinile si istoricul (ON DELETE CASCADE)
 const remove = async (req, res) => {
     await req.project.destroy();
+    disconnectProject(req.project.id);
     return res.status(204).end();
 };
 

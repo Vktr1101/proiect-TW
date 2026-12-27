@@ -107,7 +107,7 @@ Toate tabelele au `id` (cheie primară, auto-increment), `createdAt` și `update
 2. Serverul îl trimite la Google, cu `state` și PKCE (protecție împotriva cererilor falsificate).
 3. Google îl întoarce la `/api/auth/google/callback`.
 4. Serverul verifică token-ul, caută utilizatorul după `googleSub` și îl creează dacă nu există.
-5. Serverul pune un cookie propriu (JWT, 8 ore, `httpOnly`, `SameSite=Lax`, `Secure` în producție). Token-urile Google nu se păstrează.
+5. Serverul pune un cookie propriu (JWT, 24 de ore, `httpOnly`, `SameSite=Lax`, `Secure` în producție). Token-urile Google nu se păstrează.
 
 - **De făcut de voi:** un client OAuth în Google Cloud Console, cu adresa de callback locală, voi și profesorul adăugați ca utilizatori de test. Client ID și secretul stau doar în `.env`.
 - **Limită:** dacă Google nu răspunde în 5 s, nimeni nu se poate autentifica. Se afișează un mesaj clar, iar sesiunile deschise merg mai departe.

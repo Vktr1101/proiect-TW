@@ -36,6 +36,12 @@ Alte variante utile:
 | `tests/helpers.js` | funcții folosite de toate testele |
 | `tests/project.test.js` | 19 teste pentru proiecte |
 | `tests/member.test.js` | 13 teste pentru membri |
+| `tests/board.test.js` | 25 teste pentru panouri și coloane |
+| `tests/task.test.js` | 21 teste pentru sarcini, filtre, paginare, concurență `version`, STA și istoric |
+| `tests/transitions.test.js` | 80 teste de unitate pentru tabelul de tranziții STA (25 perechi × rol și condiții) |
+| `tests/event.test.js` | 4 teste de integrare SSE: autorizare, izolare, scoatere membru, ștergere proiect și logout |
+| `tests/comment.test.js` | 8 teste de integrare pentru comentarii, emoji și evenimentul SSE `COMMENT_ADDED` |
+| `tests/holiday.test.js` | 3 teste pentru Nager.Date simulat: succes, cache, eroare HTTP, răspuns invalid și timeout |
 | `coverage/` | raportul generat automat; vezi [mai jos](#folderul-coverage) |
 
 Vitest rulează singur orice fișier care se termină în `.test.js`.
@@ -117,7 +123,7 @@ it('un nemembru nu vede si nu modifica membrii', async () => {
 | `% Lines` | linii executate |
 | `Uncovered Line #s` | liniile neatinse de niciun test |
 
-Rezultatul din 25 decembrie 2026: 82,89% statement și 62,33% branch.
+Rezultatul din 27 decembrie 2026: 90,33% statement și 81,97% branch (162/162 teste trecute).
 
 Varianta detaliată, cu liniile colorate, este în [folderul `coverage`](#folderul-coverage).
 

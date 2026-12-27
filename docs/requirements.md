@@ -31,14 +31,14 @@ Rolul este per proiect: aceeași persoană poate fi manager într-unul și membr
 | F1 | Autentificare cu Google și logout | făcut |
 | F2 | Creare, modificare, ștergere proiecte | back-end făcut |
 | F3 | Gestionarea membrilor și a rolurilor | back-end făcut |
-| F4 | Panouri cu 5 coloane, câte una pentru fiecare stare | de făcut |
-| F5 | Sarcini cu responsabil, prioritate și termen-limită | de făcut |
-| F6 | Filtrare, sortare și paginare a sarcinilor | de făcut |
-| F7 | Schimbarea stării după reguli (STA) | de făcut |
-| F8 | Comentarii la sarcini | de făcut |
-| F9 | Istoricul schimbărilor | se scrie pentru proiecte și membri; afișarea de făcut |
-| F10 | Actualizări live între utilizatori (RTM) | de făcut |
-| F11 | Avertisment când termenul cade într-o sărbătoare legală (Nager.Date) | de făcut |
+| F4 | Panouri cu 5 coloane, câte una pentru fiecare stare | back-end făcut |
+| F5 | Sarcini cu responsabil, prioritate și termen-limită | back-end făcut |
+| F6 | Filtrare, sortare și paginare a sarcinilor | back-end făcut |
+| F7 | Schimbarea stării după reguli (STA) | back-end făcut |
+| F8 | Comentarii la sarcini | back-end făcut |
+| F9 | Istoricul schimbărilor | back-end făcut (scriere + `GET .../history`) |
+| F10 | Actualizări live între utilizatori (RTM) | back-end făcut |
+| F11 | Avertisment când termenul cade într-o sărbătoare legală (Nager.Date) | back-end făcut |
 
 ## Cerințe nefuncționale
 
@@ -62,7 +62,7 @@ Reguli care trebuie să fie adevărate mereu, protejate de server și de baza de
 | I6 | Modificarea și evenimentul din istoric se salvează împreună sau deloc |
 | I7 | Evenimentele live ajung doar la membrii actuali ai proiectului |
 
-I4 și I5 sunt implementate și testate; I6 este implementată pentru proiecte și membri, fără test dedicat.
+I1, I2, I3, I4, I5 și I7 sunt implementate și testate; I6 este implementată pentru proiecte, membri, panouri, sarcini și tranziții STA, fără test dedicat de rollback.
 
 ## Stările unei sarcini
 

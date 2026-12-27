@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db, Board, Project, ProjectMember, Task, User } from '../models/index.js';
 import { PROJECT_ROLES } from '../models/projectMember.js';
 import { ApiError } from '../config/errors.js';
+import { disconnectMember, emitProjectEvent } from '../config/events.js';
 import { parseId } from '../config/validation.js';
 import { lockProject } from './project.js';
 import activity from './activity.js';
@@ -110,17 +111,19 @@ const add = async (req, res) => {
         });
         return created;
     });
-    return res.status(201).json(toResponse(membership, user));
+    const response = toResponse(membership, user);
+    emitProjectEvent(req.project.id, 'MEMBER_ADDED', response);
+    return res.status(201).json(response);
 };
 
 const updateRole = async (req, res) => {
     const { role } = updateSchema.parse(req.body);
 
-    const membership = await db.transaction(async (transaction) => {
+    const { membership, changed } = await db.transaction(async (transaction) => {
         await lockProject(req.project.id, transaction);
         const current = await findMembership(req, transaction);
         if (current.role === role) {
-            return current;
+            return { membership: current, changed: false };
         }
 
         await assertNotLastManager(current, transaction);
@@ -132,13 +135,17 @@ const updateRole = async (req, res) => {
             type: 'MEMBER_ROLE_CHANGED',
             payload: { userId: current.userId, name: current.user.name, from, to: role }
         });
-        return current;
+        return { membership: current, changed: true };
     });
-    return res.status(200).json(toResponse(membership, membership.user));
+    const response = toResponse(membership, membership.user);
+    if (changed) {
+        emitProjectEvent(req.project.id, 'MEMBER_ROLE_CHANGED', response);
+    }
+    return res.status(200).json(response);
 };
 
 const remove = async (req, res) => {
-    await db.transaction(async (transaction) => {
+    const removedUserId = await db.transaction(async (transaction) => {
         await lockProject(req.project.id, transaction);
         const membership = await findMembership(req, transaction);
         await assertNotLastManager(membership, transaction);
@@ -159,7 +166,11 @@ const remove = async (req, res) => {
             type: 'MEMBER_REMOVED',
             payload: { userId: membership.userId, name: membership.user.name }
         });
+        return membership.userId;
     });
+    // Inchidem fluxul SSE al membrului scos inainte de a anunta ceilalti membri (I7)
+    disconnectMember(req.project.id, removedUserId);
+    emitProjectEvent(req.project.id, 'MEMBER_REMOVED', { userId: removedUserId });
     return res.status(204).end();
 };
 

@@ -1,6 +1,8 @@
 import express from 'express';
+import jwt from 'jsonwebtoken';
 import passport from 'passport';
-import { googleConfigured, setLoginCookie, clearLoginCookie, requireAuth } from '../config/auth.js';
+import { TOKEN_COOKIE, googleConfigured, setLoginCookie, clearLoginCookie, requireAuth } from '../config/auth.js';
+import { disconnectUser } from '../config/events.js';
 
 const router = express.Router();
 
@@ -50,6 +52,12 @@ router.get('/me', requireAuth, (req, res) => {
 });
 
 router.post('/logout', (req, res) => {
+    try {
+        const payload = jwt.verify(req.cookies[TOKEN_COOKIE], process.env.JWT_SECRET, { algorithms: ['HS256'] });
+        disconnectUser(payload.id);
+    } catch {
+        // Cookie lipsa sau expirat: continuam cu stergerea lui
+    }
     clearLoginCookie(res);
     return res.status(204).end();
 });
