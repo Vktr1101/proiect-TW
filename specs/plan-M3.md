@@ -31,12 +31,12 @@ Pentru fiecare ramură din secțiunea 4:
 ```bash
 git switch main
 git pull
-git switch -c m3/panou        # numele ramurii
+git switch -c m3-panou        # numele ramurii
 
 # lucrezi și faci commit-uri mici
 git add <fișierele tale>
 git commit -m "Panou: coloanele si cartonasele sarcinilor"
-git push -u origin m3/panou
+git push -u origin m3-panou
 ```
 
 Apoi deschizi un pull request pe GitHub, iar celălalt îl verifică și îl aprobă.
@@ -49,7 +49,7 @@ Apoi deschizi un pull request pe GitHub, iar celălalt îl verifică și îl apr
 - Documentația și testele legate de o schimbare intră în aceeași ramură cu ea.
 - Dacă `main` s-a schimbat cât lucrai, rulezi `git fetch` și `git merge origin/main` pe ramura ta și rezolvi conflictele acolo.
 
-**Fișiere pe care le atingem amândoi:** `App.jsx`, `index.css`, `package.json`, `package-lock.json`. Ca să evităm conflictele, toate rutele se pun de la început, în ramura `m3/baza`. Când adaugi un pachet, anunță-l pe celălalt.
+**Fișiere pe care le atingem amândoi:** `App.jsx`, `index.css`, `package.json`, `package-lock.json`. Ca să evităm conflictele, toate rutele se pun de la început, în ramura `m3-baza`. Când adaugi un pachet, anunță-l pe celălalt.
 
 **Înainte de fiecare pull request**
 
@@ -73,8 +73,9 @@ cd ../back-end && npx vitest run      # doar dacă ai modificat back-end-ul
 front-end/
 ├── e2e/                      # testul Playwright (A)
 └── src/
-    ├── components/           # componente folosite în mai multe pagini
+    ├── components/           # Layout, ProtectedRoute, UserProvider, Loading, ErrorMessage
     ├── hooks/
+    │   ├── useUser.js        # utilizatorul logat (B)
     │   └── useProjectEvents.js   # conexiunea live (B)
     ├── lib/
     │   ├── api.js            # toate cererile către server (B)
@@ -106,30 +107,30 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 | Etapă | Student A | Student B |
 |---|---|---|
-| 0. Pregătire | `m3/e2e-pregatire` | `m3/baza` |
-| 1. Pagini | `m3/panou` | `m3/proiecte-membri` |
-| 2. Colaborare | `m3/sarcina`, apoi `m3/conflict-sarbatori` | `m3/timp-real`, apoi `m3/lista-sarcini` |
-| 3. Verificări | `m3/e2e` | `m3/productie`, apoi `m3/incarcare` |
-| 4. Predare | `m3/documente-sta` | `m3/documente-rtm` |
+| 0. Pregătire | `m3-e2e-pregatire` | `m3-baza` |
+| 1. Pagini | `m3-panou` | `m3-proiecte-membri` |
+| 2. Colaborare | `m3-sarcina`, apoi `m3-conflict-sarbatori` | `m3-timp-real`, apoi `m3-lista-sarcini` |
+| 3. Verificări | `m3-e2e` | `m3-productie`, apoi `m3-incarcare` |
+| 4. Predare | `m3-documente-sta` | `m3-documente-rtm` |
 
 **Cine așteaptă după cine**
-- Etapa 1 începe după merge la `m3/baza`.
-- `m3/timp-real` are nevoie de `m3/panou`.
-- `m3/e2e` are nevoie de `m3/sarcina` și `m3/timp-real`.
+- Etapa 1 începe după merge la `m3-baza`.
+- `m3-timp-real` are nevoie de `m3-panou`.
+- `m3-e2e` are nevoie de `m3-sarcina` și `m3-timp-real`.
 - Până când sunt gata paginile lui B, A deschide panoul direct după adresă, cu id-urile din datele demo.
 
 ### Etapa 0: pregătire
 
-**`m3/baza` (B)**
-- [ ] `lib/api.js`: o singură funcție pentru cereri, care trimite cookie-ul și transformă `{ error: { code, message, details } }` într-o eroare ușor de afișat
-- [ ] utilizatorul curent, citit o dată din `/auth/me`; paginile protejate trimit la `/login`, iar un 401 apărut mai târziu face același lucru
-- [ ] bara de sus: numele, legătura spre proiecte, deconectare
-- [ ] toate rutele din secțiunea 3, cu pagini goale
-- [ ] culorile, butoanele, câmpurile și mesajele de eroare comune
+**`m3-baza` (B)** — **făcut**
+- [x] `lib/api.js`: o singură funcție pentru cereri, care trimite cookie-ul și transformă `{ error: { code, message, details } }` într-o eroare ușor de afișat
+- [x] utilizatorul curent, citit o dată din `/auth/me`; paginile protejate trimit la `/login`, iar un 401 apărut mai târziu face același lucru
+- [x] bara de sus: numele, legătura spre proiecte, deconectare
+- [x] toate rutele din secțiunea 3, cu pagini goale
+- [x] culorile, butoanele, câmpurile și mesajele de eroare comune
 
 *Gata când:* după login ajungi la `/projects`, iar fără login orice pagină te trimite la `/login`.
 
-**`m3/e2e-pregatire` (A)**
+**`m3-e2e-pregatire` (A)**
 - [ ] instalare `@playwright/test` în `front-end` și configurarea lui
 - [ ] pornirea back-end-ului pe baza `tw_db_test`, cu date proprii, fără să atingă `tw_db`
 - [ ] login în test printr-un cookie semnat cu `JWT_SECRET`, ca în `back-end/tests/helpers.js`; nu adăugăm o rută ascunsă de login
@@ -139,7 +140,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 ### Etapa 1: pagini
 
-**`m3/panou` (A)**
+**`m3-panou` (A)**
 - [ ] cele 5 coloane, în ordinea și cu titlurile din baza de date
 - [ ] cartonașul sarcinii: titlu, prioritate, responsabil, termen
 - [ ] crearea unei sarcini
@@ -147,7 +148,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 *Gata când:* un panou demo cu 300 de sarcini se deschide corect, iar o sarcină nouă apare în `TODO`.
 
-**`m3/proiecte-membri` (B)**
+**`m3-proiecte-membri` (B)**
 - [ ] lista, crearea, modificarea și ștergerea proiectelor
 - [ ] adăugarea unui membru după email, schimbarea rolului, scoaterea
 - [ ] crearea, redenumirea și ștergerea panourilor; redenumirea și ordinea coloanelor
@@ -158,7 +159,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 ### Etapa 2: colaborare
 
-**`m3/sarcina` (A), pachetul STA**
+**`m3-sarcina` (A), pachetul STA**
 - [ ] fereastra sarcinii: detalii, editare, asignare, ștergere
 - [ ] butoane doar pentru stările permise rolului
 - [ ] motiv obligatoriu la blocare, respingere și redeschidere
@@ -166,7 +167,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 *Gata când:* fluxul **U2** (creare → respingere → aprobare) merge cu două conturi.
 
-**`m3/timp-real` (B), pachetul RTM**
+**`m3-timp-real` (B), pachetul RTM**
 - [ ] `useProjectEvents.js`: deschide fluxul cu `EventSource` și îl închide la ieșirea din pagină
 - [ ] la conectare și reconectare: păstrează evenimentele primite, recitește panoul, apoi le aplică
 - [ ] `boardState.js`: funcții simple, fără React, care ignoră o versiune mai veche sau egală și nu readuc o sarcină deja ștearsă
@@ -178,14 +179,14 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 *Gata când:* o modificare apare în a doua fereastră fără refresh, iar după oprirea și repornirea serverului panoul ajunge singur la zi. Fluxul **U4** merge.
 
-**`m3/conflict-sarbatori` (A)**
+**`m3-conflict-sarbatori` (A)**
 - [ ] la 409: versiunea nouă și textul scris de utilizator apar alăturat, iar el alege ce păstrează
 - [ ] dacă sarcina se schimbă live cât timp o editezi, textul tău nu este înlocuit
 - [ ] avertisment când termenul cade într-o sărbătoare; dacă Nager.Date nu răspunde, sarcina se salvează normal
 
 *Gata când:* fluxul **U3** merge în două ferestre și nu se pierde niciun text.
 
-**`m3/lista-sarcini` (B)**
+**`m3-lista-sarcini` (B)**
 - [ ] filtre: stare, responsabil, text, termen; sortare și paginare
 - [ ] filtrele stau în adresa paginii, ca să rămână după refresh
 - [ ] un click pe sarcină o deschide pe panoul ei
@@ -194,14 +195,14 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 ### Etapa 3: verificări
 
-**`m3/e2e` (A)**
+**`m3-e2e` (A)**
 - [ ] două browsere, două conturi: o sarcină mutată în primul apare în al doilea fără refresh
 - [ ] drumul complet al unei sarcini, cu o respingere
 - [ ] conflictul 409
 
 *Gata când:* testele trec de trei ori la rând, fără așteptări cu timp fix.
 
-**`m3/productie` (B)**
+**`m3-productie` (B)**
 - [ ] `npm run build` cu `VITE_API_URL=/api`, iar Express servește `front-end/dist`
 - [ ] o adresă deschisă direct, de exemplu `/projects/1`, încarcă aplicația; rutele `/api` greșite răspund tot cu 404 în format JSON
 - [ ] ruta `/reset` comentată
@@ -211,7 +212,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 *Gata când:* aplicația merge de la o singură adresă, inclusiv login-ul cu Google.
 
-**`m3/incarcare` (B)**
+**`m3-incarcare` (B)**
 - [ ] o bază separată cu datele demo, de exemplu `tw_db_load`, ca să nu stricăm `tw_db`
 - [ ] un script care creează token-uri pentru utilizatorii demo; fișierul cu token-uri se trece în `.gitignore`
 - [ ] `back-end/load/api.js` (k6): 10, 20 și 40 de utilizatori, cu operațiile din [capacity.md](../docs/capacity.md)
@@ -233,7 +234,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 ### Etapa 4: predare
 
-| Student A, `m3/documente-sta` | Student B, `m3/documente-rtm` |
+| Student A, `m3-documente-sta` | Student B, `m3-documente-rtm` |
 |---|---|
 | [STA.md](../docs/packages/STA.md): cifre noi și demonstrația din interfață | [RTM.md](../docs/packages/RTM.md): măsurătorile și demonstrația |
 | [ADR 003](../docs/adr/003-sta-stari.md): rezultatele finale | [ADR 002](../docs/adr/002-rtm-sse.md): rezultatele, textul trecut de la „va funcționa” la „funcționează” |

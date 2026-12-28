@@ -74,8 +74,8 @@ Toate au aceeași formă; `details` apare doar când există:
 Login-ul cu Google se face în browser, deci token-ul trebuie copiat de acolo.
 
 1. Pornește back-end-ul și loghează-te la `http://localhost:3000/api/auth/google`.
-2. În browser, deschide DevTools (F12). Cookie-urile sunt la **Application** în Chrome sau **Storage** în Firefox. Alege `http://localhost:3000` și copiază valoarea cookie-ului `token`.
-3. În Yaak, adaugă la cerere header-ul `Cookie` cu valoarea `token=<valoarea copiată>`.
+2. După login ajungi pe `http://localhost:5173`. Deschide DevTools (F12): cookie-urile sunt la **Application** în Chrome sau **Storage** în Firefox. Alege `http://localhost:5173` și copiază valoarea cookie-ului `token`. Portul 3000 nu apare în listă, pentru că DevTools arată adresa paginii deschise; cookie-ul este același, fiindcă ține de `localhost`, nu de port.
+3. Yaak nu vede cookie-urile din browser. Adaugă la cerere header-ul `Cookie` cu valoarea `token=<valoarea copiată>`.
 4. Verifică întâi cu `GET /auth/me`: trebuie să vezi numele și emailul tău.
 5. La `POST` și `PATCH`, alege body de tip JSON.
 
