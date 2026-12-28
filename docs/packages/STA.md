@@ -39,7 +39,7 @@ stateDiagram-v2
 | `IN_PROGRESS` | `IN_REVIEW` | responsabil sau manager | – |
 | `IN_REVIEW` | `IN_PROGRESS` | doar manager | motiv obligatoriu (`statusReason`) |
 | `IN_REVIEW` | `DONE` | doar manager | – |
-| `DONE` | `IN_PROGRESS` | doar manager | motiv obligatoriu (`statusReason`) |
+| `DONE` | `IN_PROGRESS` | doar manager | motiv obligatoriu (`statusReason`); responsabilul este încă membru al proiectului |
 
 Orice altă pereche dintre cele 25 posibile (5 × 5) este respinsă cu `422 INVALID_TRANSITION`.
 
@@ -63,7 +63,7 @@ Orice altă pereche dintre cele 25 posibile (5 × 5) este respinsă cu `422 INVA
 | `403` | membru care nu are dreptul pentru tranziție (de exemplu, responsabilul încearcă să aprobe sau să respingă) |
 | `404` | sarcina nu există sau utilizatorul nu este membru al proiectului |
 | `409` | versiune veche sau aceeași cerere trimisă de două ori (întoarce sarcina curentă) |
-| `422` | pereche `(from, to)` nepermisă sau sarcină pornită fără responsabil |
+| `422` | pereche `(from, to)` nepermisă, sarcină pornită fără responsabil sau responsabil care nu mai este în proiect |
 
 ## 3. Plan de verificare
 
@@ -77,16 +77,17 @@ Orice altă pereche dintre cele 25 posibile (5 × 5) este respinsă cu `422 INVA
 | Nemembru sau membru neasignat | integrare | `404`, respectiv `403` | făcut |
 | Aceeași tranziție trimisă de două ori (sau concurent) | integrare / concurență | un `200`, un `409`, un singur eveniment în istoric | făcut |
 | Încercare de ocolire prin `PATCH .../update` cu `status` | integrare | `400 VALIDATION_ERROR`; starea neschimbată | făcut |
+| Redeschidere cu un responsabil scos din proiect | integrare | `422 INVALID_ASSIGNEE`; sarcina rămâne `DONE` | făcut |
 | Emoji în motivul tranziției | integrare | `400 VALIDATION_ERROR`, nu `500` | făcut |
 
 ## 4. Rezultate teste
 
-Rezultate din `npx vitest run --coverage` (27 decembrie 2026): **158/158 teste trecute**, **89,52% statement** și **80,95% branch**.
+Rezultate din `npx vitest run --coverage`, pe MySQL (28 decembrie 2026): **176/176 teste trecute**, **90,98% statement** și **83,28% branch** pentru tot back-end-ul.
 
 | Fișier test | Teste trecute | Observații |
 |---|---:|---|
 | `tests/transitions.test.js` | 80/80 | unitate: 25 perechi × 3 roluri + condiții; `config/transitions.js` are 100% coverage |
-| `tests/task.test.js` | 21/21 | integrare: CRUD, filtre, fluxul complet **U2**, `change-status`, `history`, cerere repetată și concurență `version` |
+| `tests/task.test.js` | 24/24 | integrare: CRUD, filtre, fluxul complet **U2**, `change-status`, `history`, cerere repetată, concurență `version` și responsabili scoși din proiect |
 
 ## 5. Pași de demonstrație
 
@@ -103,4 +104,5 @@ Rezultate din `npx vitest run --coverage` (27 decembrie 2026): **158/158 teste t
 
 - Regulile de tranziție sunt identice pentru toate proiectele; un manager nu poate defini stări sau reguli personalizate.
 - Baza de date respinge valori necunoscute prin `ENUM`, dar o modificare executată direct în SQL poate ocoli tabelul din `config/transitions.js`.
-- La schimbarea unei stări, `statusReason` reține doar motivul ultimei tranziții care a cerut unul; motivele anterioare rămân în `activity_events`.
+- `statusReason` conține doar motivul ultimei tranziții și se golește dacă aceasta nu a cerut unul; motivele anterioare rămân în `activity_events`.
+- Un manager care este și responsabil își poate aproba singur sarcina.

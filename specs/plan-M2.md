@@ -136,14 +136,14 @@ Ordinea contează: sarcinile au nevoie de panouri, STA are nevoie de sarcini, RT
 - La eroare sau timeout, răspunde grațios (fără `500` care să blocheze salvarea sarcinii).
 - **Gata când:** testele cu `fetch` simulat acoperă răspuns bun, cache, eroare HTTP, răspuns invalid și timeout.
 
-### Pasul 7 — Securitate de bază (Student B)
+### Pasul 7 — Securitate de bază (Student B) — **făcut**
 
 - Instalează `helmet` și `express-rate-limit` în `back-end/`.
 - Configurează `helmet` și rate limiting (răspuns `429` în formatul comun `{ error: { code, message } }`; atenție să nu blocheze testele sau fluxul SSE/load test în mod greșit).
 - Verifică `express-session` (opțiunea `secure` în producție; notează limita `MemoryStore` în [architecture.md](../docs/architecture.md)).
 - **Gata când:** prea multe cereri primesc `429` și headerele `helmet` apar pe răspunsuri.
 
-### Pasul 8 — Teste pentru autentificare și lacunele de coverage (Student B)
+### Pasul 8 — Teste pentru autentificare și lacunele de coverage (Student B) — **făcut**
 
 - Teste în `tests/auth.test.js` cu Google simulat: `GOOGLE_NOT_CONFIGURED` (`503`), succes, email neverificat, eroare, timeout, `state` invalid, eliminarea emoji-urilor din nume, `logout`.
 - Teste pentru token JWT expirat, falsificat și utilizator șters după emiterea token-ului (`401`).

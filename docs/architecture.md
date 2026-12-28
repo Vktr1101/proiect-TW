@@ -116,6 +116,7 @@ Toate au forma `{ "error": { "code", "message", "details" } }`.
 | 404 | nu există sau aparține unui proiect străin |
 | 409 | conflict: versiune veche, ultimul manager, membru cu sarcini |
 | 422 | tranziție nepermisă |
+| 429 | prea multe cereri |
 | 500 | eroare de server; detaliile rămân în terminal |
 
 ## Securitate
@@ -128,12 +129,15 @@ Toate au forma `{ "error": { "code", "message", "details" } }`.
 | Roluri | se citesc din bază la fiecare cerere, nu din token |
 | CORS | este acceptată doar adresa din `ORIGIN_SITE`, cu cookie-uri |
 | SQL | interogări parametrizate, prin Sequelize |
+| Headere HTTP | `helmet` pe toate răspunsurile: blochează, de exemplu, afișarea site-ului în alt site |
+| Limitarea cererilor | 300 pe minut pentru un utilizator logat (pe IP, dacă nu este logat); 60 în 15 minute pe IP la login; peste limită, 429 `TOO_MANY_REQUESTS` |
 | Secrete | doar în `.env`, care nu este în git |
 
 Limite cunoscute:
 - un token copiat rămâne valabil până expiră, chiar și după logout;
 - ruta `/reset` șterge baza fără autentificare și trebuie comentată înainte de predare și de testele de încărcare;
-- `helmet` și limitarea numărului de cereri nu sunt încă adăugate.
+- contoarele de cereri și sesiunile de login stau în memoria unui singur proces și se pierd la repornire (`MemoryStore`, potrivit doar pentru o singură instanță);
+- în spatele unui proxy, IP-ul văzut de server ar fi al proxy-ului, deci ar trebui setat `trust proxy`.
 
 ## Decizii
 

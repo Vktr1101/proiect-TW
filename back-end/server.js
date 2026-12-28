@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import session from 'express-session';
 import cookieParser from 'cookie-parser';
 import passport from 'passport';
@@ -7,10 +8,13 @@ import 'dotenv/config';
 import { db } from './models/index.js';
 import router from './routes/index.js';
 import { errorHandler, notFoundHandler } from './config/errors.js';
+import { apiLimiter } from './config/rateLimit.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Headere de securitate pe toate raspunsurile
+app.use(helmet());
 app.use(cors({
     origin: process.env.ORIGIN_SITE,
     credentials: true,
@@ -61,7 +65,7 @@ app.get("/reset", async (req, res) => {
     }
 });
 
-app.use("/api", router);
+app.use("/api", apiLimiter, router);
 
 // Raman ultimele, dupa toate rutele
 app.use(notFoundHandler);

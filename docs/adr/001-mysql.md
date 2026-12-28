@@ -1,7 +1,5 @@
 # ADR 001: MySQL ca bază de date
 
-**Stare:** acceptat de echipă; de confirmat cu profesorul, pentru că specificația cere SQLite sau alt SGBD „justificat/aprobat”.
-
 ## Problema
 
 Tema cere 20 de clienți conectați și editări simultane ale aceleiași sarcini. Baza trebuie să suporte scrieri concurente și să protejeze regulile prin constrângeri și tranzacții.

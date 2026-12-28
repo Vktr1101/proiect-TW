@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ActivityEvent, Task } from '../models/index.js';
+import { ActivityEvent, ProjectMember, Task } from '../models/index.js';
 import { anonymous, as, createUser, resetDb } from './helpers.js';
 
 let ana, dan, mia, ion, projectId, boardId, otherProjectId, otherBoardId, task;
@@ -189,6 +189,36 @@ describe('sarcini', () => {
         expect((await Task.findByPk(task.id)).assigneeId).toBe(dan.id);
     });
 
+    it.each([
+        ['editare', async () => {
+            const free = (await as(ana).post(`/boards/${boardId}/tasks/create`, { title: 'Libera' })).body;
+            return () => as(ana).patch(`/tasks/${free.id}/update`, { version: 1, assigneeId: mia.id });
+        }],
+        ['creare', async () => () => (
+            as(ana).post(`/boards/${boardId}/tasks/create`, { title: 'Noua', assigneeId: mia.id })
+        )]
+    ])('un membru scos in timp ce primeste o sarcina nu ramane responsabil (I3): %s', async (_, prepare) => {
+        const members = `/projects/${projectId}/members`;
+        // Ordinea celor doua cereri variaza, deci repetam
+        for (let i = 0; i < 5; i += 1) {
+            const assign = await prepare();
+            const [assigned, removed] = await Promise.all([assign(), as(ana).delete(`${members}/${mia.id}/remove`)]);
+
+            const isMember = await ProjectMember.count({ where: { projectId, userId: mia.id } });
+            const taskCount = await Task.count({ where: { assigneeId: mia.id } });
+            if (removed.status === 204) {
+                expect(assigned.body.error.code).toBe('INVALID_ASSIGNEE');
+                expect([isMember, taskCount]).toEqual([0, 0]);
+                await as(ana).post(`${members}/add`, { email: mia.email });
+            } else {
+                expect(removed.body.error.code).toBe('MEMBER_HAS_TASKS');
+                expect(assigned.body.assigneeId).toBe(mia.id);
+                expect([isMember, taskCount]).toEqual([1, 1]);
+                await Task.destroy({ where: { assigneeId: mia.id } });
+            }
+        }
+    });
+
     it('doar managerul sterge sarcina, iar istoricul ramane', async () => {
         expect((await as(dan).delete(`/tasks/${task.id}/delete`)).status).toBe(403);
         expect(await Task.count()).toBe(1);
@@ -298,6 +328,27 @@ describe('tranzitii de stare si istoric (STA)', () => {
         });
         expect(emoji.status).toBe(400);
         expect(emoji.body.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('o sarcina terminata nu se redeschide cu un responsabil scos din proiect (I3)', async () => {
+        const move = (status, version, reason) => (
+            as(ana).post(`/tasks/${task.id}/change-status`, { status, version, reason })
+        );
+        await move('IN_PROGRESS', 1);
+        await move('IN_REVIEW', 2);
+        expect((await move('DONE', 3)).status).toBe(200);
+        expect((await as(ana).delete(`/projects/${projectId}/members/${dan.id}/remove`)).status).toBe(204);
+
+        const refused = await move('IN_PROGRESS', 4, 'Mai trebuie lucrat');
+        expect(refused.status).toBe(422);
+        expect(refused.body.error.code).toBe('INVALID_ASSIGNEE');
+        expect(await Task.findByPk(task.id)).toMatchObject({ status: 'DONE', version: 4 });
+
+        // Dupa ce alegem un responsabil din proiect, redeschiderea merge
+        expect((await as(ana).patch(`/tasks/${task.id}/update`, { version: 4, assigneeId: mia.id })).status).toBe(200);
+        const reopened = await move('IN_PROGRESS', 5, 'Mai trebuie lucrat');
+        expect(reopened.status).toBe(200);
+        expect(reopened.body).toMatchObject({ status: 'IN_PROGRESS', assigneeId: mia.id });
     });
 
     it('doua tranzitii simultane pe aceeasi versiune: una reuseste, una primeste 409', async () => {

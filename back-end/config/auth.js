@@ -46,8 +46,7 @@ if (googleConfigured) {
     passport.use(new GoogleStrategy({
         clientID: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL: process.env.GOOGLE_CALLBACK_URL
-            || `http://localhost:${process.env.PORT || 3000}/api/auth/google/callback`,
+        callbackURL: process.env.GOOGLE_CALLBACK_URL,
         scope: ['openid', 'email', 'profile'],
         state: true,
         pkce: true
@@ -72,16 +71,23 @@ export const clearLoginCookie = (res) => {
     res.clearCookie(TOKEN_COOKIE, cookieOptions);
 };
 
+// Datele din token sau null, daca token-ul lipseste, a expirat ori este falsificat
+export const readToken = (req) => {
+    try {
+        return jwt.verify(req.cookies[TOKEN_COOKIE], process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    } catch {
+        return null;
+    }
+};
+
 // Se pune inaintea rutelor protejate; utilizatorul ajunge in req.user
 export const requireAuth = async (req, res, next) => {
     const unauthorized = () => res.status(401).json({
         error: { code: 'UNAUTHENTICATED', message: 'Trebuie sa fii autentificat!' }
     });
 
-    let payload;
-    try {
-        payload = jwt.verify(req.cookies[TOKEN_COOKIE], process.env.JWT_SECRET, { algorithms: ['HS256'] });
-    } catch {
+    const payload = readToken(req);
+    if (!payload) {
         return unauthorized();
     }
 

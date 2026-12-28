@@ -62,7 +62,7 @@ Reguli care trebuie să fie adevărate mereu, protejate de server și de baza de
 | I6 | Modificarea și evenimentul din istoric se salvează împreună sau deloc |
 | I7 | Evenimentele live ajung doar la membrii actuali ai proiectului |
 
-I1, I2, I3, I4, I5 și I7 sunt implementate și testate; I6 este implementată pentru proiecte, membri, panouri, sarcini și tranziții STA, fără test dedicat de rollback.
+Toate, I1–I7, sunt implementate și testate. Pentru I6, testul este în `back-end/tests/errors.test.js`.
 
 ## Stările unei sarcini
 

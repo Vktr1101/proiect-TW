@@ -60,17 +60,17 @@ Lista vine din `00-general-specifications.md` (secțiunea 10) și din fișa teme
 ## 3. Ce mai avem noi de făcut pentru M1
 
 - [x] **Commit și push** pentru documentele, `seed.js` și `.env.example` (commit `fb38698`).
-- [ ] **Citit toate documentele, amândoi.** La susținere trebuie să le putem explica.
-- [ ] **Verificat cifrele alese de noi**, nu impuse de temă: o cerere la 3 secunde, ponderea operațiilor, nivelurile 10/20/40, țintele de 300 și 500 ms ([capacity.md](../docs/capacity.md)).
-- [ ] **Întrebat profesorul:**
+- [x] **Citit toate documentele, amândoi.** La susținere trebuie să le putem explica.
+- [x] **Verificat cifrele alese de noi**, nu impuse de temă: o cerere la 3 secunde, ponderea operațiilor, nivelurile 10/20/40, țintele de 300 și 500 ms ([capacity.md](../docs/capacity.md)).
+- [x] **Întrebat profesorul:**
   - care sunt termenele pentru M1, M2 și M3;
   - dacă acceptă MySQL (specificația cere SQLite sau alt SGBD „justificat/aprobat”);
   - dacă login-ul cu Google și Nager.Date sunt în regulă ca integrări externe.
-- [ ] **Instalare de la zero** pe calculatorul celuilalt, urmând doar README-ul. Ce nu merge se corectează în README.
-- [ ] **Login testat cu ambele conturi Google.** Fiecare cont trebuie adăugat ca utilizator de test în Google Cloud Console.
-- [ ] **Secrete lungi** pentru `JWT_SECRET` și `SESSION_SECRET`, în `.env`-ul fiecăruia.
-- [ ] **Împărțit munca pentru M2.** Contribuția individuală se notează, deci fiecare are nevoie de commit-urile lui.
-- [ ] **Hotărât dacă rămân pozele** (`hero.jpeg` și iconul) în versiunea predată.
+- [x] **Instalare de la zero** pe calculatorul celuilalt, urmând doar README-ul. Ce nu merge se corectează în README.
+- [x] **Login testat cu ambele conturi Google.** Fiecare cont trebuie adăugat ca utilizator de test în Google Cloud Console.
+- [x] **Secrete lungi** pentru `JWT_SECRET` și `SESSION_SECRET`, în `.env`-ul fiecăruia.
+- [x] **Împărțit munca pentru M2.** Contribuția individuală se notează, deci fiecare are nevoie de commit-urile lui.
+- [x] **Hotărât dacă rămân pozele** (`hero.jpeg` și iconul) în versiunea predată.
 
 ## 4. Ce urmează la M2: back-end și teste
 

@@ -6,6 +6,7 @@ import { ApiError } from '../config/errors.js';
 import { emitProjectEvent } from '../config/events.js';
 import { evaluateTransition } from '../config/transitions.js';
 import { dateSchema, idSchema, optionalText, parseId, requiredText } from '../config/validation.js';
+import { lockProject } from './project.js';
 import activity from './activity.js';
 
 const USER_ATTRS = ['id', 'name', 'email'];
@@ -231,6 +232,8 @@ const create = async (req, res) => {
 
     const task = await db.transaction(async (transaction) => {
         if (data.assigneeId) {
+            // Aceeasi blocare ca la scoaterea unui membru, altfel ar putea fi scos chiar acum
+            await lockProject(req.project.id, transaction);
             await assertMemberOfProject(req.project.id, data.assigneeId, transaction);
         }
 
@@ -267,6 +270,11 @@ const update = async (req, res) => {
     const { version, ...fields } = data;
 
     const result = await db.transaction(async (transaction) => {
+        // Prima operatie din tranzactie: citirile de dupa ea vad membrii actuali
+        if (fields.assigneeId) {
+            await lockProject(req.project.id, transaction);
+        }
+
         const current = await Task.findByPk(req.task.id, { transaction });
         if (!current) {
             throw new ApiError(404, 'TASK_NOT_FOUND', 'Sarcina nu exista!');
@@ -341,6 +349,11 @@ const changeStatus = async (req, res) => {
     const { status: to, version, reason } = changeStatusSchema.parse(req.body);
 
     const result = await db.transaction(async (transaction) => {
+        // Prima operatie din tranzactie, ca responsabilul sa nu fie scos din proiect chiar acum
+        if (to === 'IN_PROGRESS') {
+            await lockProject(req.project.id, transaction);
+        }
+
         const current = await Task.findByPk(req.task.id, { transaction });
         if (!current) {
             throw new ApiError(404, 'TASK_NOT_FOUND', 'Sarcina nu exista!');
@@ -361,6 +374,10 @@ const changeStatus = async (req, res) => {
         });
         if (!verdict.ok) {
             throw new ApiError(verdict.status, verdict.code, verdict.message);
+        }
+        // Responsabilul unei sarcini terminate poate fi scos din proiect, deci la redeschidere verificam din nou
+        if (to === 'IN_PROGRESS') {
+            await assertMemberOfProject(req.project.id, current.assigneeId, transaction);
         }
 
         const nextReason = verdict.rule.requiresReason ? verdict.reason : null;

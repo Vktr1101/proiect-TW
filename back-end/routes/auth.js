@@ -1,8 +1,8 @@
 import express from 'express';
-import jwt from 'jsonwebtoken';
 import passport from 'passport';
-import { TOKEN_COOKIE, googleConfigured, setLoginCookie, clearLoginCookie, requireAuth } from '../config/auth.js';
+import { googleConfigured, readToken, setLoginCookie, clearLoginCookie, requireAuth } from '../config/auth.js';
 import { disconnectUser } from '../config/events.js';
+import { loginLimiter } from '../config/rateLimit.js';
 
 const router = express.Router();
 
@@ -19,14 +19,15 @@ const requireGoogle = (req, res, next) => {
 };
 
 // Pasul 1: trimitem utilizatorul la Google
-router.get('/google', requireGoogle, passport.authenticate('google', { session: false }));
+router.get('/google', loginLimiter, requireGoogle, passport.authenticate('google', { session: false }));
 
 // Pasul 2: Google il trimite inapoi aici
-router.get('/google/callback', requireGoogle, (req, res, next) => {
+router.get('/google/callback', loginLimiter, requireGoogle, (req, res, next) => {
     let finished = false;
 
     const finish = (err, user) => {
-        if (finished) {
+        // Fara "code" in adresa, passport raspunde singur, cu un redirect catre Google
+        if (finished || res.headersSent) {
             return;
         }
         finished = true;
@@ -52,11 +53,9 @@ router.get('/me', requireAuth, (req, res) => {
 });
 
 router.post('/logout', (req, res) => {
-    try {
-        const payload = jwt.verify(req.cookies[TOKEN_COOKIE], process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    const payload = readToken(req);
+    if (payload) {
         disconnectUser(payload.id);
-    } catch {
-        // Cookie lipsa sau expirat: continuam cu stergerea lui
     }
     clearLoginCookie(res);
     return res.status(204).end();

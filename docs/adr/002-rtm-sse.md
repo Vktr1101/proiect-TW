@@ -1,6 +1,17 @@
 # ADR 002: Server-Sent Events pentru timp real (RTM)
 
-**Stare:** propus la M1; se confirmă prin măsurători după implementare.
+## Ce este RTM
+
+RTM (Real-Time Collaboration, „colaborare în timp real”) este pachetul care cere ca mai mulți utilizatori să vadă modificările celorlalți imediat, fără să reîncarce pagina. Nu este o bibliotecă de instalat, ci o cerință din specificație pe care o implementăm noi.
+
+**SSE** (Server-Sent Events) este tehnologia aleasă pentru asta: browserul deschide o conexiune HTTP care rămâne deschisă, iar serverul trimite prin ea mesaje când se întâmplă ceva.
+
+**La ce îl folosim noi:**
+- când cineva creează, modifică, mută sau șterge o sarcină, ceilalți membri ai proiectului primesc schimbarea; la fel pentru comentarii, panouri și membri;
+- evenimentele ajung doar la membrii proiectului, iar cine este scos pierde conexiunea;
+- `version` îi permite clientului să ignore datele mai vechi decât cele pe care le are.
+
+Codul este în `back-end/config/events.js` și `back-end/routes/event.js`. Dovezile și pașii de demonstrație sunt în [RTM.md](../packages/RTM.md).
 
 ## Problema
 

@@ -1,6 +1,20 @@
 # Testarea back-end-ului
 
-Cum rulezi testele, ce se întâmplă când le rulezi și cum adaugi unele noi.
+Cum rulezi testele, ce se întâmplă când le rulezi, cum testezi de mână în Yaak și cum adaugi teste noi.
+
+## Ce este Vitest
+
+Vitest este un program care rulează teste automate pentru JavaScript. Un test este o bucată de cod care folosește aplicația și verifică dacă rezultatul este cel așteptat. Vitest găsește testele, le rulează și spune care au trecut și care nu.
+
+**La ce îl folosim noi:**
+- verificăm API-ul: trimitem cereri și ne uităm la răspuns și la ce s-a salvat în baza de date;
+- verificăm regulile importante: rolurile, tranzițiile între stări, editările simultane, cine primește evenimentele live;
+- aflăm imediat dacă o modificare nouă a stricat ceva care mergea;
+- măsurăm coverage-ul, cerut la predare.
+
+Vitest este folosit doar în dezvoltare. Aplicația nu are nevoie de el ca să ruleze.
+
+**Vitest sau Yaak?** Vitest repetă singur toate verificările, de fiecare dată la fel. Yaak este pentru încercat de mână o rută și văzut răspunsul. Le folosim pe amândouă.
 
 ## Pe scurt
 
@@ -19,13 +33,47 @@ E bine dacă la final apare `Tests ... passed` și niciun `failed`. Serverul nu 
 | `run` | le rulează o dată și se oprește; fără el, rămâne pornit și le reia la fiecare salvare |
 | `--coverage` | măsoară și cât din cod a fost executat |
 
-Alte variante utile:
+### Ce poți rula
 
-| Comandă | Ce face |
+| Comandă | Ce verifică |
 |---|---|
-| `npx vitest run` | doar testele, fără coverage |
-| `npx vitest run tests/member.test.js` | un singur fișier |
-| `npx vitest run -t "ultimul manager"` | doar testele cu acest text în nume |
+| `npx vitest run --coverage` | tot, plus coverage; durează cam două minute |
+| `npx vitest run` | tot, fără coverage |
+| `npx vitest run tests/project.test.js` | proiectele |
+| `npx vitest run tests/member.test.js` | membrii și rolurile |
+| `npx vitest run tests/board.test.js` | panourile și coloanele |
+| `npx vitest run tests/task.test.js` | sarcinile, editările simultane, stările prin API |
+| `npx vitest run tests/transitions.test.js` | tabelul de tranziții (STA); nu folosește tabelele din bază, deci e cel mai rapid |
+| `npx vitest run tests/event.test.js` | timpul real (RTM) |
+| `npx vitest run tests/comment.test.js` | comentariile |
+| `npx vitest run tests/holiday.test.js` | sărbătorile de la Nager.Date |
+| `npx vitest run tests/security.test.js` | limitarea cererilor și headerele de securitate |
+| `npx vitest run tests/auth.test.js` | login-ul cu Google (simulat), token-ul și logout-ul |
+| `npx vitest run tests/errors.test.js` | răspunsul 500 și anularea modificării când istoricul nu se poate salva |
+
+Cu `-t` rulezi doar testele care au un anumit text în nume:
+
+| Comandă | Ce verifică |
+|---|---|
+| `npx vitest run tests/task.test.js -t "un membru scos in timp"` | un membru scos din proiect chiar când primește o sarcină nu rămâne responsabil |
+| `npx vitest run tests/task.test.js -t "nu se redeschide"` | o sarcină terminată nu se redeschide cu un responsabil care nu mai e în proiect |
+| `npx vitest run tests/task.test.js -t "simultane"` | două editări și două schimbări de stare pe aceeași versiune |
+| `npx vitest run tests/member.test.js -t "ultimul manager"` | proiectul nu rămâne fără manager |
+
+Rulează comenzile pe rând, nu în terminale diferite în același timp: toate folosesc aceeași bază și și-ar șterge datele una alteia.
+
+## Diferența dintre fișierele `.js` și `.test.js`
+
+Ambele conțin JavaScript obișnuit. Diferă cine le rulează și de ce.
+
+| | `.js` | `.test.js` |
+|---|---|---|
+| Ce conține | codul aplicației sau funcții ajutătoare | teste: `describe`, `it`, `expect` |
+| Cine îl rulează | Node, când pornește serverul, sau alt fișier care îl importă | Vitest, când rulezi comanda de mai sus |
+| Exemplu | `controllers/task.js` creează o sarcină | `tests/task.test.js` verifică dacă a fost creată corect |
+| Face parte din aplicație | da | nu |
+
+Terminația `.test.js` este semnul după care Vitest recunoaște testele. De aceea `tests/helpers.js` și `tests/globalSetup.js` nu o au: stau în folderul `tests`, dar doar ajută testele, nu conțin teste.
 
 ## Cum este structurat
 
@@ -37,27 +85,28 @@ Alte variante utile:
 | `tests/project.test.js` | 19 teste pentru proiecte |
 | `tests/member.test.js` | 13 teste pentru membri |
 | `tests/board.test.js` | 25 teste pentru panouri și coloane |
-| `tests/task.test.js` | 21 teste pentru sarcini, filtre, paginare, concurență `version`, STA și istoric |
+| `tests/task.test.js` | 24 teste pentru sarcini, filtre, paginare, concurență `version`, responsabili scoși din proiect, STA și istoric |
 | `tests/transitions.test.js` | 80 teste de unitate pentru tabelul de tranziții STA (25 perechi × rol și condiții) |
 | `tests/event.test.js` | 4 teste de integrare SSE: autorizare, izolare, scoatere membru, ștergere proiect și logout |
 | `tests/comment.test.js` | 8 teste de integrare pentru comentarii, emoji și evenimentul SSE `COMMENT_ADDED` |
 | `tests/holiday.test.js` | 3 teste pentru Nager.Date simulat: succes, cache, eroare HTTP, răspuns invalid și timeout |
+| `tests/security.test.js` | 4 teste pentru limitarea cererilor și headerele `helmet` |
+| `tests/auth.test.js` | 23 teste pentru login-ul cu Google simulat, token, logout și lipsa cheilor Google |
+| `tests/errors.test.js` | 15 teste: formatul erorii 500 și invarianta I6, pentru 14 operații |
 | `coverage/` | raportul generat automat; vezi [mai jos](#folderul-coverage) |
-
-Vitest rulează singur orice fișier care se termină în `.test.js`.
 
 Pachetele folosite: `vitest` rulează testele, `supertest` trimite cereri către API, iar `@vitest/coverage-v8` măsoară coverage-ul.
 
 ## Ce se întâmplă când rulezi comanda
 
-1. Vitest citește `vitest.config.js`, care înlocuiește două valori din `.env`: `DB_NAME` devine `tw_db_test`, iar `PORT` devine `0`, adică orice port liber. De aceea apare `http://localhost:0` și nu se bate cu serverul tău de pe 3000.
+1. Vitest citește `vitest.config.js`, care înlocuiește câteva valori din `.env`. Limitele de cereri devin foarte mari, ca testele să nu se blocheze singure. `DB_NAME` devine `tw_db_test`, iar `PORT` devine `0`, adică orice port liber. De aceea apare `http://localhost:0` și nu se bate cu serverul tău de pe 3000.
 2. `globalSetup.js` se conectează la MySQL și creează baza de test, dacă lipsește.
 3. Fișierele de test rulează pe rând, nu în paralel, pentru că folosesc aceeași bază.
-4. Înaintea fiecărui test, `beforeEach` recreează tabelele goale și adaugă datele de pornire: utilizatorii Ana, Dan și Ion și un proiect în care Ana este `MANAGER`, Dan este `MEMBER`, iar Ion nu este membru. Astfel niciun test nu depinde de altul.
+4. Înaintea fiecărui test care folosește baza, `beforeEach` recreează tabelele goale și adaugă datele de pornire. De obicei sunt utilizatorii Ana, Dan și Ion și un proiect în care Ana este `MANAGER`, Dan este `MEMBER`, iar Ion nu este membru. Astfel niciun test nu depinde de altul.
 5. Testul trimite cereri reale către API și verifică răspunsul. Multe verifică și ce a rămas în baza de date.
 6. La final apar rezultatul și tabelul de coverage.
 
-Un test durează cam o secundă, aproape tot timpul pentru recrearea tabelelor.
+Un test cu bază de date durează cel mult câteva secunde, aproape tot timpul pentru recrearea tabelelor.
 
 ### Funcțiile din `helpers.js`
 
@@ -68,7 +117,9 @@ Un test durează cam o secundă, aproape tot timpul pentru recrearea tabelelor.
 | `as(ana).get('/projects/all')` | trimite cererea ca Ana; există și `post`, `patch`, `delete` |
 | `anonymous()` | trimite cereri fără autentificare |
 
-Testele nu trec prin Google. `as(...)` semnează un token cu `JWT_SECRET` și îl pune în cookie, exact ca serverul după login. Nu există nicio rută ascunsă de login.
+Testele nu apelează niciodată serverele Google. `as(...)` semnează un token cu `JWT_SECRET` și îl pune în cookie, exact ca serverul după login. Nu există nicio rută ascunsă de login.
+
+Login-ul propriu-zis este verificat în `auth.test.js`. Testul pornește pe calculatorul tău un mic server care răspunde în locul lui Google și poate da un răspuns bun, o eroare sau niciun răspuns. Codul nostru și `passport` rulează neschimbate; doar adresele către care trimit cererile sunt altele. Cheile Google din `.env` nu sunt folosite.
 
 ## Cum arată un test
 
@@ -113,6 +164,131 @@ it('un nemembru nu vede si nu modifica membrii', async () => {
 - Un membru scos pierde accesul imediat.
 - Un membru cu sarcini neterminate nu poate fi scos; după ce sunt gata, da.
 
+### Panouri
+
+- Un panou nou primește automat cele 5 coloane.
+- Numele este unic în proiect, chiar și la două creări simultane.
+- Managerul redenumește și reordonează coloanele; cele 5 rămân mereu.
+- Un `MEMBER` primește 403 la modificări, iar un nemembru 404 la orice.
+
+### Sarcini
+
+- La creare sunt respinse datele greșite și responsabilii din afara proiectului.
+- Filtrele, sortarea și paginarea merg și nu arată sarcini din alte proiecte.
+- Fiecare editează doar ce are voie; doar managerul șterge.
+- Două editări simultane pe aceeași versiune: una reușește, una primește 409.
+- O sarcină pornită nu poate rămâne fără responsabil.
+- Un membru scos din proiect chiar când primește o sarcină nu rămâne responsabil.
+
+### Stări (STA)
+
+- Toate cele 25 de perechi de stări, pentru manager, responsabil și membru neasignat.
+- Responsabilul și motivul sunt cerute acolo unde trebuie.
+- Fluxul complet, cu o respingere pe parcurs, apare în istoric.
+- Aceeași schimbare trimisă de două ori sau simultan se aplică o singură dată.
+- O sarcină terminată nu se redeschide dacă responsabilul nu mai este în proiect.
+
+### Timp real (RTM)
+
+- Evenimentele ajung doar la membrii proiectului, după salvare.
+- Un membru scos și un utilizator delogat pierd conexiunea.
+- Ștergerea proiectului închide toate conexiunile lui.
+
+### Comentarii și sărbători
+
+- Doar membrii văd și adaugă comentarii; textul gol, prea lung sau cu emoji este respins.
+- Sărbătorile sunt ținute minte după prima cerere.
+- Dacă Nager.Date dă eroare sau nu răspunde, primim o listă goală, nu o eroare.
+
+### Securitate
+
+- Prea multe cereri primesc 429, fără să fie blocați ceilalți utilizatori.
+- Un token falsificat nu ocolește limita.
+- Login-ul are propria limită.
+- Răspunsurile au headerele `helmet`.
+
+### Login cu Google și sesiune
+
+- Login-ul reușit creează contul și pune un cookie `HttpOnly`; al doilea login folosește același cont, chiar dacă emailul s-a schimbat.
+- Emoji-urile dispar din nume, diacriticele rămân; un nume gol este înlocuit cu emailul.
+- Un email neverificat sau lipsă nu creează cont.
+- Un `state` greșit sau venit din alt browser este respins, fără să întrebăm Google.
+- Dacă Google dă eroare sau nu răspunde în 5 secunde, utilizatorul ajunge la `/login?error=google`.
+- Adresa de callback deschisă fără `code` nu oprește serverul.
+- Fără chei Google, login-ul răspunde cu 503, iar restul serverului merge.
+- Un token expirat, falsificat, nesemnat sau al unui utilizator șters primește 401.
+- După logout, browserul nu mai este logat.
+
+### Erori și istoric (I6)
+
+- O eroare neașteptată primește 500 în formatul comun; detaliile rămân doar în consola serverului.
+- Dacă istoricul nu se poate salva, nu se salvează nici modificarea. Verificat pentru 14 operații, comparând toate tabelele înainte și după.
+
+## Ce testezi în Yaak
+
+Pașii pentru token sunt în [projects-members.md](projects-members.md#cum-testezi-în-yaak). La fiecare cerere:
+- adresa de bază este `http://localhost:3000/api`;
+- header-ul este `Cookie` cu valoarea `token=...`;
+- `id`-urile se iau din răspunsurile primite, iar id-ul tău din `GET /auth/me`;
+- la `version` se pune ultima valoare primită pentru sarcina respectivă.
+
+Yaak lucrează cu serverul pornit de tine, deci datele se salvează în `tw_db`, nu în baza de test.
+
+### Drumul unei sarcini
+
+Cererile se trimit în ordine.
+
+| # | Cerere | Body | Aștepți |
+|---|---|---|---|
+| 1 | `POST /projects/create` | `{"name":"Test"}` | 201 |
+| 2 | `POST /projects/:projectId/boards/create` | `{"name":"Panou"}` | 201, cu 5 coloane |
+| 3 | `POST /boards/:boardId/tasks/create` | `{"title":"Prima"}` | 201, `version: 1` |
+| 4 | `POST /tasks/:taskId/change-status` | `{"status":"DONE","version":1}` | 422 `INVALID_TRANSITION` |
+| 5 | `POST /tasks/:taskId/change-status` | `{"status":"IN_PROGRESS","version":1}` | 422 `ASSIGNEE_REQUIRED` |
+| 6 | `PATCH /tasks/:taskId/update` | `{"version":1,"assigneeId":<id-ul tău>}` | 200, `version: 2` |
+| 7 | aceeași cerere ca la 6 | la fel | 409 `VERSION_CONFLICT` |
+| 8 | `POST /tasks/:taskId/change-status` | `{"status":"IN_PROGRESS","version":2}` | 200, `version: 3` |
+| 9 | `POST /tasks/:taskId/change-status` | `{"status":"BLOCKED","version":3}` | 400 `REASON_REQUIRED` |
+| 10 | `POST /tasks/:taskId/comments/add` | `{"body":"Salut"}` | 201 |
+| 11 | `GET /tasks/:taskId/history` | – | 200, cu 4 evenimente |
+| 12 | `GET /projects/:projectId/tasks/all?status=IN_PROGRESS&limit=5` | – | 200, lista filtrată |
+| 13 | `GET /holidays/2027` | – | 200, `available: true` |
+
+### Roluri
+
+Ai nevoie de un al doilea cont Google, cu token-ul lui, logat cel puțin o dată.
+
+| # | Cine | Cerere | Aștepți |
+|---|---|---|---|
+| 1 | al doilea cont, înainte să fie adăugat | `GET /projects/:projectId/details` | 404 |
+| 2 | tu | `POST /projects/:projectId/members/add` cu `{"email":"<al doilea email>"}` | 201 |
+| 3 | al doilea cont | `GET /projects/:projectId/details` | 200, `role: MEMBER` |
+| 4 | al doilea cont | `DELETE /tasks/:taskId/delete` | 403 |
+| 5 | al doilea cont | `PATCH /boards/:boardId/update` cu `{"name":"X"}` | 403 |
+
+### Redeschiderea unei sarcini
+
+Continuă după „Roluri”, cu al doilea cont încă în proiect. Toate cererile le trimiți tu, ca manager.
+
+| # | Cerere | Body | Aștepți |
+|---|---|---|---|
+| 1 | `POST /boards/:boardId/tasks/create` | `{"title":"A doua","assigneeId":<id-ul lui>}` | 201 |
+| 2 | `change-status`, de trei ori | `IN_PROGRESS`, `IN_REVIEW`, `DONE`, cu `version` 1, 2, 3 | 200 de fiecare dată |
+| 3 | `DELETE /projects/:projectId/members/:userId/remove` | – | 204 |
+| 4 | `change-status` | `{"status":"IN_PROGRESS","version":4,"reason":"Mai e de lucru"}` | 422 `INVALID_ASSIGNEE` |
+| 5 | `PATCH /tasks/:taskId/update` | `{"version":4,"assigneeId":<id-ul tău>}` | 200, `version: 5` |
+| 6 | `change-status` | `{"status":"IN_PROGRESS","version":5,"reason":"Mai e de lucru"}` | 200 |
+
+### Timpul real
+
+Se vede cel mai ușor din terminal:
+
+```bash
+curl -N -H "Cookie: token=<token>" http://localhost:3000/api/projects/<projectId>/events
+```
+
+Lasă comanda pornită și modifică o sarcină din Yaak: evenimentul trebuie să apară imediat. Oprești cu Ctrl+C.
+
 ## Cum citești coverage-ul
 
 | Coloană | Ce măsoară |
@@ -123,7 +299,7 @@ it('un nemembru nu vede si nu modifica membrii', async () => {
 | `% Lines` | linii executate |
 | `Uncovered Line #s` | liniile neatinse de niciun test |
 
-Rezultatul din 27 decembrie 2026: 90,33% statement și 81,97% branch (162/162 teste trecute).
+Rezultatul din 28 decembrie 2026: 95,64% statement și 90,56% branch (218/218 teste trecute, pe MySQL).
 
 Varianta detaliată, cu liniile colorate, este în [folderul `coverage`](#folderul-coverage).
 
@@ -141,10 +317,10 @@ coverage/
 ├── back-end/                # câte o pagină pentru fiecare fișier din cod
 │   ├── index.html           # sumarul pentru server.js
 │   ├── server.js.html
-│   ├── config/              # auth, errors, validation
-│   ├── controllers/         # activity, index, member, project
+│   ├── config/              # auth, errors, events, rateLimit, transitions, validation
+│   ├── controllers/         # activity, board, comment, holiday, index, member, project, task
 │   ├── models/              # cele 8 modele și index
-│   └── routes/              # auth, index, member, project
+│   └── routes/              # auth, board, event, holiday, index, member, project, task
 ├── coverage-final.json      # datele brute, din care se face raportul
 ├── clover.xml               # aceleași rezultate, pentru unelte automate
 └── fișiere .css, .js, .png, .woff2   # aspectul și butoanele paginilor
@@ -180,13 +356,11 @@ Structura din `coverage/back-end/` o copiază pe cea a codului: `routes/auth.js`
 
 | Folder | Statement | Branch | Observație |
 |---|---:|---:|---|
-| `controllers` | 99,06% | 96,15% | regulile pentru proiecte și membri sunt testate aproape complet |
+| `controllers` | 96,68% | 90,78% | regulile aplicației sunt testate aproape complet |
 | `models` | 100% | fără ramuri | procentul spune puțin: modelele sunt doar definiții, executate la pornire |
-| `config` | 74,64% | 56,41% | lipsește partea de Google din `auth.js` |
-| `server.js` | 72,22% | 50% | lipsește ruta `/reset` |
-| `routes` | 52,17% | 0% | toate ramurile sunt în `auth.js`, la login-ul cu Google |
-
-Cel mai mult ar ajuta testele pentru login-ul cu Google: acolo sunt cele mai multe ramuri neîncercate.
+| `config` | 92,78% | 89,62% | neatinse mai ales câteva ramuri din `events.js` |
+| `server.js` | 73,68% | 50% | lipsește ruta `/reset` |
+| `routes` | 100% | 100% | include login-ul cu Google, simulat |
 
 ### De știut
 
@@ -199,22 +373,20 @@ Cel mai mult ar ajuta testele pentru login-ul cu Google: acolo sunt cele mai mul
 
 | Ce lipsește | Risc |
 |---|---|
-| Login-ul cu Google și logout-ul (`routes/auth.js`, `config/auth.js`) | o greșeală acolo s-ar vedea abia la un login manual |
-| Token-ul expirat sau falsificat | verificarea lui s-ar putea strica fără să observăm |
-| Răspunsul 500 la o eroare neașteptată | clientul ar putea primi alt format |
+| Login-ul cu serverele Google adevărate | cheile sau adresa de callback greșite se văd doar la un login manual |
 | Ruta `/reset` | mic; se comentează înainte de predare |
 
-Testele pentru panouri, sarcini și timp real, testul end-to-end și testul de încărcare se adaugă odată cu funcțiile respective.
+Testul end-to-end, testul de încărcare și măsurătorile cu 20 de clienți se fac la M3.
 
 ## Planul de teste
 
 | Tip | Ce verifică | Unelte | Etapă |
 |---|---|---|---|
-| Unitate | tabelul de tranziții: cele 25 de perechi de stări, pe roluri | Vitest | M2 |
-| Integrare | rutele, permisiunile, validarea și ce rămâne în bază | Vitest, supertest | proiecte și membri făcute; restul M2 |
-| Concurență | două editări cu aceeași versiune: una reușește, una primește 409 | Vitest | M2 |
-| Servicii externe | Google și Nager.Date simulate: răspuns bun, eroare, timeout | Vitest | M2 |
-| Timp real | acces, propagare și reconectare cu 20 de clienți | script Node | M2 acces, M3 măsurători |
+| Unitate | tabelul de tranziții: cele 25 de perechi de stări, pe roluri | Vitest | făcut |
+| Integrare | rutele, permisiunile, validarea și ce rămâne în bază | Vitest, supertest | făcut |
+| Concurență | două editări cu aceeași versiune: una reușește, una primește 409 | Vitest | făcut |
+| Servicii externe | Google și Nager.Date simulate: răspuns bun, eroare, timeout | Vitest | făcut |
+| Timp real | acces, propagare și reconectare cu 20 de clienți | script Node | acces făcut; măsurători M3 |
 | End-to-end | o sarcină mutată într-un browser apare în celălalt | Playwright | M3 |
 | Încărcare | 10, 20 și 40 de utilizatori; vezi [capacity.md](capacity.md) | k6 | M3 |
 
