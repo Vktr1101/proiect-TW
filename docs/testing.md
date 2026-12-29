@@ -376,7 +376,41 @@ Structura din `coverage/back-end/` o copiază pe cea a codului: `routes/auth.js`
 | Login-ul cu serverele Google adevărate | cheile sau adresa de callback greșite se văd doar la un login manual |
 | Ruta `/reset` | mic; se comentează înainte de predare |
 
-Testul end-to-end, testul de încărcare și măsurătorile cu 20 de clienți se fac la M3.
+Testele end-to-end acoperă deocamdată doar login-ul. Drumul unei sarcini, conflictul, testul de încărcare și măsurătorile cu 20 de clienți se fac tot la M3.
+
+## Testele end-to-end (Playwright)
+
+Vitest verifică API-ul. Playwright deschide un browser adevărat și verifică aplicația întreagă: interfață, server și bază de date.
+
+În `front-end/`, cu MySQL pornit, `back-end/.env` completat și pachetele instalate în ambele foldere:
+
+```bash
+npx playwright install chromium   # o singură dată
+npx playwright test
+```
+
+| Comandă | Ce face |
+|---|---|
+| `npx playwright test --headed` | arată browserul în timpul testelor |
+| `npx playwright test --ui` | rulează testele pas cu pas, într-o fereastră |
+| `npx playwright test -g "pagina de login"` | doar testele cu acest text în nume |
+
+### Ce se întâmplă când le rulezi
+
+1. `e2e/startBackend.js` golește `tw_db_test`, creează utilizatorii Ana și Dan și pornește back-end-ul pe portul 3001.
+2. Interfața este construită și pornită pe portul 5174. Porturile sunt diferite de cele obișnuite, deci aplicația ta poate rămâne pornită.
+3. Testele rulează pe rând, apoi ambele servere se opresc singure.
+
+Baza `tw_db` nu este atinsă. **Nu rula Playwright și Vitest în același timp**, pentru că ambele golesc `tw_db_test`.
+
+| Fișier din `front-end/` | Rol |
+|---|---|
+| `playwright.config.js` | pornește serverele și alege browserul |
+| `e2e/config.js` | porturile, utilizatorii și secretul de test |
+| `e2e/helpers.js` | `loginAs(context, USERS.ana)` pentru login; `callApi(...)` pentru pregătirea datelor prin API |
+| `e2e/login.spec.js` | 4 teste: butonul Google, paginile protejate, două conturi în două browsere, deconectarea |
+
+Testele nu trec prin Google: `loginAs` pune în browser un cookie semnat cu un secret folosit doar la teste. Serverul nu are nicio rută specială de login.
 
 ## Planul de teste
 
@@ -387,7 +421,7 @@ Testul end-to-end, testul de încărcare și măsurătorile cu 20 de clienți se
 | Concurență | două editări cu aceeași versiune: una reușește, una primește 409 | Vitest | făcut |
 | Servicii externe | Google și Nager.Date simulate: răspuns bun, eroare, timeout | Vitest | făcut |
 | Timp real | acces, propagare și reconectare cu 20 de clienți | script Node | acces făcut; măsurători M3 |
-| End-to-end | o sarcină mutată într-un browser apare în celălalt | Playwright | M3 |
+| End-to-end | o sarcină mutată într-un browser apare în celălalt | Playwright | login făcut; restul M3 |
 | Încărcare | 10, 20 și 40 de utilizatori; vezi [capacity.md](capacity.md) | k6 | M3 |
 
 Fiecare invariantă din [requirements.md](requirements.md) trebuie să aibă cel puțin un test.

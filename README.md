@@ -54,7 +54,16 @@ npx vitest run --coverage
 
 Testele folosesc baza separată `tw_db_test`, creată automat.
 
-Testul de încărcare, testul end-to-end și rularea în mod producție se adaugă la M3.
+Testele end-to-end folosesc aplicația într-un browser. În `front-end/`, prima dată descarci browserul, apoi le rulezi:
+
+```bash
+npx playwright install chromium
+npx playwright test
+```
+
+Nu le rula în același timp cu Vitest: folosesc aceeași bază de test.
+
+Testul de încărcare și rularea în mod producție se adaugă la M3.
 
 ## Documentație
 

@@ -132,11 +132,11 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 *Gata când:* după login ajungi la `/profile`, de unde un buton duce la `/projects`, iar fără login orice pagină te trimite la `/login`.
 
-**`m3-e2e-pregatire` (A)**
-- [ ] instalare `@playwright/test` în `front-end` și configurarea lui
-- [ ] pornirea back-end-ului pe baza `tw_db_test`, cu date proprii, fără să atingă `tw_db`
-- [ ] login în test printr-un cookie semnat cu `JWT_SECRET`, ca în `back-end/tests/helpers.js`; nu adăugăm o rută ascunsă de login
-- [ ] un prim test: pagina de login apare și are butonul Google
+**`m3-e2e-pregatire` (A)** — **făcut**
+- [x] instalare `@playwright/test` în `front-end` și configurarea lui
+- [x] pornirea back-end-ului pe baza `tw_db_test`, cu date proprii, fără să atingă `tw_db`
+- [x] login în test printr-un cookie semnat cu un secret de test, ca în `back-end/tests/helpers.js`; nu adăugăm o rută ascunsă de login
+- [x] un prim test: pagina de login apare și are butonul Google
 
 *Gata când:* `npx playwright test` trece pe ambele calculatoare. Nu se rulează în același timp cu Vitest, pentru că folosesc aceeași bază.
 
