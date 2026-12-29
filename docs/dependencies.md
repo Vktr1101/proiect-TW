@@ -65,6 +65,7 @@ Un pachet este cod scris de alții, descărcat cu `npm install` în `node_module
 | `@eslint/js` 10.0.1 | regulile de bază pentru ESLint | activate în `eslint.config.js` |
 | `eslint-plugin-react-hooks` 7.1.1 | verifică folosirea corectă a hook-urilor React | prinde greșeli la `useEffect` și `useState` |
 | `eslint-plugin-react-refresh` 0.5.8 | verifică dacă o componentă se poate actualiza fără reîncărcarea paginii | avertismente la `npm run lint` |
+| `@playwright/test` 1.66.1 | deschide singur un browser și folosește aplicația ca un om | testele end-to-end, `npx playwright test` |
 | `globals` 17.15.1 | lista variabilelor existente în browser | îi spune lui ESLint că `fetch` sau `window` există |
 | `@types/react` 19.3.4, `@types/react-dom` 19.3.0 | descrieri de tipuri pentru React | doar autocompletare în VS Code; nu folosim TypeScript |
 
@@ -75,7 +76,8 @@ Un pachet este cod scris de alții, descărcat cu `npm install` în `node_module
 | `nodemon` | repornește serverul când salvezi un fișier; `npx nodemon server.js` îl descarcă la nevoie |
 | MySQL | baza de date, pornită separat, de exemplu în Docker |
 | Yaak | testarea manuală a rutelor |
-| Playwright, k6 | testul end-to-end și cel de încărcare; se adaugă la M3 |
+| Chromium pentru Playwright | browserul folosit de testele end-to-end; se descarcă o dată, cu `npx playwright install chromium` |
+| k6 | testul de încărcare; se adaugă la M3 |
 
 ## De știut
 
