@@ -24,7 +24,7 @@ function Layout() {
           <NavLink to="/projects" className="layout-link">Proiecte</NavLink>
         </nav>
         <div className="layout-user">
-          <span className="layout-name" title={user.email}>{user.name}</span>
+          <NavLink to="/profile" className="layout-link layout-name" title="Profilul meu">{user.name}</NavLink>
           <button type="button" className="button" onClick={handleLogout}>Deconectare</button>
         </div>
       </header>

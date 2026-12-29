@@ -63,6 +63,7 @@ cd ../back-end && npx vitest run      # doar dacă ai modificat back-end-ul
 | Adresă | Pagină | Cine |
 |---|---|---|
 | `/login` | login cu Google | există; B o leagă de restul |
+| `/profile` | prima pagină după login: numele, emailul, butonul spre proiecte | B |
 | `/projects` | proiectele mele, creare | B |
 | `/projects/:projectId` | detalii, panouri, membri | B |
 | `/projects/:projectId/tasks` | lista de sarcini, cu filtre | B |
@@ -83,6 +84,7 @@ front-end/
     │   └── transitions.js    # ce butoane de stare arătăm (A)
     ├── pages/
     │   ├── Login/
+    │   ├── Profile/
     │   ├── Projects/
     │   ├── Project/
     │   ├── TaskList/
@@ -128,7 +130,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 - [x] toate rutele din secțiunea 3, cu pagini goale
 - [x] culorile, butoanele, câmpurile și mesajele de eroare comune
 
-*Gata când:* după login ajungi la `/projects`, iar fără login orice pagină te trimite la `/login`.
+*Gata când:* după login ajungi la `/profile`, de unde un buton duce la `/projects`, iar fără login orice pagină te trimite la `/login`.
 
 **`m3-e2e-pregatire` (A)**
 - [ ] instalare `@playwright/test` în `front-end` și configurarea lui

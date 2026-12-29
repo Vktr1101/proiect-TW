@@ -21,7 +21,7 @@ function Login() {
   const { user, loading, error, reload } = useUser()
 
   if (user) {
-    return <Navigate to="/projects" replace />
+    return <Navigate to="/profile" replace />
   }
 
   // Serverul adauga ?error=google cand login-ul nu a reusit
