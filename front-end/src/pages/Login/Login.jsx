@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import heroImg from '../../assets/hero.jpeg'
+import { Navigate, useSearchParams } from 'react-router-dom'
+import ErrorMessage from '../../components/ErrorMessage.jsx'
+import Loading from '../../components/Loading.jsx'
+import { useUser } from '../../hooks/useUser.js'
+import { API_URL } from '../../lib/api.js'
 import './Login.css'
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
 function GoogleIcon() {
   return (
@@ -18,63 +18,34 @@ function GoogleIcon() {
 
 function Login() {
   const [searchParams] = useSearchParams()
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(
-    searchParams.get('error') ? 'Autentificarea cu Google nu a reusit. Incearca din nou' : ''
-  )
+  const { user, loading, error, reload } = useUser()
 
-  // Cookie-ul este httpOnly, deci doar serverul ne poate spune cine este logat
-  useEffect(() => {
-    fetch(`${API_URL}/auth/me`, { credentials: 'include' })
-      .then(async (res) => {
-        if (res.ok) {
-          setUser(await res.json())
-          setError('')
-        } else if (res.status !== 401) {
-          setError('Serverul a răspuns cu o eroare.')
-        }
-      })
-      .catch(() => setError('Nu ma pot conecta la server. Este pornit back-end-ul?'))
-      .finally(() => setLoading(false))
-  }, [])
-
-  const handleLogout = async () => {
-    try {
-      const res = await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' })
-      if (!res.ok) {
-        throw new Error()
-      }
-      setUser(null)
-      setError('')
-    } catch {
-      setError('Deconectarea nu a reusit')
-    }
+  if (user) {
+    return <Navigate to="/profile" replace />
   }
+
+  // Serverul adauga ?error=google cand login-ul nu a reusit
+  const loginError = searchParams.get('error')
+    ? { message: 'Autentificarea cu Google nu a reusit. Incearca din nou.' }
+    : null
 
   return (
     <main className="login">
       <h1>Spațiu colaborativ</h1>
 
-      {error && <p className="login-error" role="alert">{error}</p>}
+      {loading && <Loading />}
 
-      {loading && <p>Se incarca...</p>}
+      {!loading && error && <ErrorMessage error={error} onRetry={reload} />}
 
-      {!loading && user && (
+      {!loading && !error && (
         <>
-          <img className="login-hero" src={heroImg} width="1073" height="1097" alt="Selfie in oglinda la frizerie" />
-          <p>Esti autentificat ca <strong>{user.name}</strong></p>
-          <p>{user.email}</p>
-          <button type="button" className="login-button" onClick={handleLogout}>Deconectare</button>
+          <ErrorMessage error={loginError} />
+          {/* Link obisnuit, nu fetch: browserul trebuie sa ajunga pe pagina Google */}
+          <a className="button" href={`${API_URL}/auth/google`}>
+            <GoogleIcon />
+            Continua cu Google
+          </a>
         </>
-      )}
-
-      {!loading && !user && (
-        // Link obisnuit, nu fetch: browserul trebuie sa ajunga pe pagina Google
-        <a className="login-button" href={`${API_URL}/auth/google`}>
-          <GoogleIcon />
-          Continua cu Google
-        </a>
       )}
     </main>
   )
