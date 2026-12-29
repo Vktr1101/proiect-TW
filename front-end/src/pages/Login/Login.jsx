@@ -43,7 +43,7 @@ function Login() {
           {/* Link obisnuit, nu fetch: browserul trebuie sa ajunga pe pagina Google */}
           <a className="button" href={`${API_URL}/auth/google`}>
             <GoogleIcon />
-            Continua cu Google
+            Continuă cu Google
           </a>
         </>
       )}

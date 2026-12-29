@@ -6,7 +6,7 @@ test('pagina de login are butonul Google', async ({ page }) => {
   await page.goto('/login')
   await expect(page.getByRole('heading', { name: 'Spațiu colaborativ' })).toBeVisible()
   // Verificam doar adresa: testele nu contacteaza Google
-  await expect(page.getByRole('link', { name: 'Continua cu Google' })).toHaveAttribute('href', `${API_URL}/auth/google`)
+  await expect(page.getByRole('link', { name: 'Continuă cu Google' })).toHaveAttribute('href', `${API_URL}/auth/google`)
 })
 
 test('fara login, o pagina protejata trimite la login', async ({ page }) => {

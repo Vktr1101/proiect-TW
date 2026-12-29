@@ -75,4 +75,5 @@ Testul de încărcare și rularea în mod producție se adaugă la M3.
 | [projects-members.md](docs/projects-members.md) | API-ul pentru proiecte și membri, testare în Yaak |
 | [testing.md](docs/testing.md) | testele, coverage și planul de teste |
 | [capacity.md](docs/capacity.md) | modelul de sarcină și testul de încărcare |
+| [merges.md](docs/merges.md) | ce a adus fiecare ramură din M3 și de ce |
 | [db-schema.sql](docs/db-schema.sql) | crearea bazei de date |
