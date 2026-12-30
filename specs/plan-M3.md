@@ -142,11 +142,11 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 ### Etapa 1: pagini
 
-**`m3-panou` (A)**
-- [ ] cele 5 coloane, în ordinea și cu titlurile din baza de date
-- [ ] cartonașul sarcinii: titlu, prioritate, responsabil, termen
-- [ ] crearea unei sarcini
-- [ ] pe telefon, coloanele se derulează orizontal
+**`m3-panou` (A)** — **făcut (de verificat în browser înainte de PR)**
+- [x] cele 5 coloane, în ordinea și cu titlurile din baza de date
+- [x] cartonașul sarcinii: titlu, prioritate, responsabil, termen
+- [x] crearea unei sarcini
+- [x] pe telefon, coloanele se derulează orizontal
 
 *Gata când:* un panou demo cu 300 de sarcini se deschide corect, iar o sarcină nouă apare în `TODO`.
 
