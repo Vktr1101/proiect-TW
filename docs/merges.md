@@ -10,6 +10,8 @@ Ce a adus fiecare ramură în `main` și de ce am unit-o. Ramurile și ordinea l
 |---|---|---|---|---|
 | 1 | 29.12.2026 | `m3-baza` | `fcabb96` | baza interfeței: login, rute, bara de sus, stiluri |
 | 2 | 29.12.2026 | `m3-e2e-pregatire` | `3389800` | testele end-to-end cu Playwright |
+| 3 | 31.12.2026 | `m3-panou` | `ad23fa8` | panoul cu 5 coloane și crearea sarcinilor |
+| 4 | 31.12.2026 | `m3-proiecte-membri` | `e5bcc6c` | paginile pentru proiecte, membri și panouri |
 
 ## Etapa 0: pregătire
 
@@ -50,6 +52,45 @@ Ambele merge-uri au mesajul „Merge etapa 0”. Ordinea a contat: `m3-e2e-prega
 - La final avem nevoie de un test cu două browsere, pentru pachetul RTM. Pregătirea lui este gata.
 
 **Cum am verificat:** pe `main`, după ambele merge-uri, `npm run lint` nu dă erori și `npx playwright test` trece, 4 din 4 teste. Mai rămâne rularea pe al doilea calculator.
+
+## Etapa 1: pagini
+
+Ambele merge-uri au mesajul „Merge etapa 1”. Ramurile au pornit din același `main` și s-au lucrat în paralel. Ordinea dintre ele nu a contat. Nu au fost conflicte, iar back-end-ul nu s-a schimbat.
+
+### 3. `m3-panou`
+
+**Commit-uri:** `7e95eee` m3-panou implementare full
+
+**Ce făcea ramura**
+- cele 5 coloane, cu ordinea și titlurile din baza de date;
+- cartonașul sarcinii: titlu, prioritate, termen, responsabil;
+- fereastra pentru crearea unei sarcini; un `MEMBER` se poate alege doar pe sine ca responsabil;
+- câte 100 de sarcini pe coloană, cu „Încarcă mai multe”;
+- pe telefon, coloanele se derulează orizontal.
+
+**De ce i-am dat merge**
+- Condiția din plan era îndeplinită: un panou mare se deschide corect, iar o sarcină nouă apare în prima coloană, `TODO`.
+- `m3-sarcina` și `m3-timp-real` au nevoie de panou.
+
+**Cum am verificat:** în browser, pe calculator și pe ecran de telefon, cu 480 de sarcini pe panou, ca manager și ca membru. Lint-ul și build-ul trec.
+
+**Rămas de reparat:** fereastra „Sarcină nouă” se închide, cu tot cu textul scris, dacă selectezi text și dai drumul mouse-ului în afara ei.
+
+### 4. `m3-proiecte-membri`
+
+**Commit-uri:** `65ee32e` Rute backend legate de noile pagini din front pentru membrii si proiecte
+
+**Ce făcea ramura**
+- lista, crearea, modificarea și ștergerea proiectelor;
+- adăugarea membrilor după email, schimbarea rolului și scoaterea lor;
+- crearea, redenumirea și ștergerea panourilor; titlurile și ordinea coloanelor;
+- confirmare înainte de ștergere și mesaje clare când serverul refuză.
+
+**De ce i-am dat merge**
+- Condiția din plan era îndeplinită: fluxul U1 merge din browser, iar un `MEMBER` nu vede butoanele de manager.
+- Împreună cu panoul, leagă aplicația de la login până la sarcini, fără adrese scrise de mână.
+
+**Cum am verificat:** pe `main`, după ambele merge-uri, `npm run lint` nu dă erori și `npx playwright test` trece pe MySQL, 7 din 7 teste.
 
 ## Cum adăugăm un merge nou
 
