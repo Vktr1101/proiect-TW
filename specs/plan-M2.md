@@ -164,9 +164,9 @@ Pasul 2 depinde de panouri, deci Student B începe primul cu pasul 1.
 
 ## 6. Criterii de ieșire din M2
 
-- [ ] Toate cele 17 rute noi din [architecture.md](../docs/architecture.md) sunt implementate și mutate din „Proiectate” în „Făcute”.
-- [ ] `npx vitest run --coverage` trece integral, cu ≥70% statement și ≥60% branch.
-- [ ] Invariantele **I1–I7** au fiecare cel puțin un test dedicat.
-- [ ] Rezultatele reale sunt trecute în [testing.md](../docs/testing.md), [docs/packages/STA.md](../docs/packages/STA.md) și parțial în [docs/packages/RTM.md](../docs/packages/RTM.md).
-- [ ] Scenariul **STA** este demonstrabil cap-coadă.
-- [ ] Cazurile tehnice apărute pe parcurs au fost notate în [docs/ai-usage.md](../docs/ai-usage.md).
+- [x] Toate cele 17 rute noi din [architecture.md](../docs/architecture.md) sunt implementate și mutate din „Proiectate” în „Făcute”.
+- [x] `npx vitest run --coverage` trece integral, cu ≥70% statement și ≥60% branch.
+- [x] Invariantele **I1–I7** au fiecare cel puțin un test dedicat.
+- [x] Rezultatele reale sunt trecute în [testing.md](../docs/testing.md), [docs/packages/STA.md](../docs/packages/STA.md) și parțial în [docs/packages/RTM.md](../docs/packages/RTM.md).
+- [x] Scenariul **STA** este demonstrabil cap-coadă.
+- [ ] Cazurile tehnice apărute pe parcurs au fost notate în [docs/ai-usage.md](../docs/ai-usage.md) (lipsește cazul Studentului A).

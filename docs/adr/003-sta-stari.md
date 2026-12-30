@@ -39,7 +39,7 @@ O regulă nu încape în tabel, pentru că depinde de baza de date: responsabilu
 
 ## Verificare și rezultate
 
-Rulat pe MySQL la 28 decembrie 2026, cu `npx vitest run --coverage`: toate cele 176 de teste ale proiectului trec, dintre care 80 sunt pentru tabelul de tranziții. `config/transitions.js` are coverage 100%.
+Rulat pe MySQL la 31 decembrie 2026, cu `npx vitest run --coverage`: toate cele 218 teste ale proiectului trec, dintre care 80 sunt pentru tabelul de tranziții. `config/transitions.js` are coverage 100%.
 
 | Ce am verificat | Rezultat |
 |---|---|

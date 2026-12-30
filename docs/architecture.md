@@ -13,7 +13,7 @@ flowchart LR
 
 | Parte | Tehnologie | Stare |
 |---|---|---|
-| Interfață | React, Vite, React Router | pagina de login |
+| Interfață | React, Vite, React Router | login, profil, proiecte, membri, panou și crearea sarcinilor; restul în lucru |
 | API | Node.js, Express | toate rutele implementate |
 | Bază de date | MySQL, Sequelize | toate cele 8 tabele |
 | Timp real | Server-Sent Events | back-end făcut (emitere după commit + închidere la revocare) |
@@ -27,7 +27,30 @@ flowchart LR
 - `controllers/` conține logica. Modificările și evenimentul din istoric se scriu în aceeași tranzacție.
 - `models/` descrie tabelele și relațiile.
 - `config/` conține autentificarea, conexiunea la bază, erorile și validarea.
-- După salvare, serverul va trimite evenimentul live membrilor proiectului.
+- După salvare, serverul trimite evenimentul live membrilor conectați ai proiectului.
+
+## Interfața
+
+O pagină cere datele prin `lib/api.js` → API → pagina le afișează. După o modificare, pagina proiectului recitește datele, iar panoul adaugă sarcina primită de la server.
+
+| Adresă | Pagină |
+|---|---|
+| `/login` | login cu Google |
+| `/profile` | prima pagină după login |
+| `/projects` | proiectele mele |
+| `/projects/:projectId` | detalii, panouri, membri |
+| `/projects/:projectId/tasks` | lista de sarcini (de făcut) |
+| `/projects/:projectId/boards/:boardId` | panoul cu 5 coloane |
+
+| Folder din `front-end/src/` | Conține |
+|---|---|
+| `pages/` | câte un folder pentru fiecare pagină |
+| `components/` | componente folosite în mai multe locuri: bara de sus, ferestre, mesaje, cartonașul sarcinii |
+| `hooks/` | `useUser` (cine este logat) și `useAction` (o cerere în curs și eroarea ei) |
+| `lib/` | `api.js` (toate cererile către server) și `roles.js` (numele rolurilor pe ecran) |
+
+- `ProtectedRoute` trimite la `/login` pe cine nu este logat. Un 401 primit mai târziu are același efect.
+- Butoanele nepermise rolului sunt ascunse, dar regula este verificată mereu de server.
 
 ## Schema bazei de date
 
@@ -61,7 +84,7 @@ erDiagram
 
 Adresa de bază este `/api`. Fiecare rută are propriul nume, ca să fie ușor de găsit și de testat, deși stilul REST clasic ar folosi aceeași adresă cu metode diferite.
 
-### Făcute
+### Rutele
 
 | Metodă | Rută | Cine |
 |---|---|---|
@@ -97,11 +120,9 @@ Adresa de bază este `/api`. Fiecare rută are propriul nume, ca să fie ușor d
 
 Detalii pentru proiecte și membri în [projects-members.md](projects-members.md).
 
-### Proiectate
+### Filtre și versiuni
 
-Toate rutele proiectate pentru M2 au fost implementate.
-
-- `tasks/all` acceptă filtrele `status`, `assigneeId`, `q`, `dueBefore`, sortarea `sort` și `order` și paginarea `page` și `limit` (maximum 100).
+- `tasks/all` acceptă filtrele `boardId`, `status`, `priority`, `assigneeId`, `q`, `dueBefore`, sortarea `sort` și `order` și paginarea `page` și `limit` (maximum 100).
 - `update` și `change-status` cer `version`. `update` nu acceptă `status`.
 
 ### Erori
@@ -115,7 +136,7 @@ Toate au forma `{ "error": { "code", "message", "details" } }`.
 | 403 | membru fără rolul necesar |
 | 404 | nu există sau aparține unui proiect străin |
 | 409 | conflict: versiune veche, ultimul manager, membru cu sarcini |
-| 422 | tranziție nepermisă |
+| 422 | regulă încălcată: tranziție nepermisă, sarcină pornită fără responsabil, responsabil din afara proiectului |
 | 429 | prea multe cereri |
 | 500 | eroare de server; detaliile rămân în terminal |
 

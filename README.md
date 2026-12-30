@@ -4,11 +4,11 @@ Aplicație web în care echipele gestionează proiecte, sarcini și comentarii �
 
 **Echipa:** [Vktr1101](https://github.com/Vktr1101), [PaulO-ltean](https://github.com/PaulO-ltean)
 
-**Stadiu:** funcționează autentificarea cu Google și API-ul pentru proiecte și membri. Panourile, sarcinile și timpul real urmează.
+**Stadiu:** API-ul este complet. În interfață funcționează login-ul cu Google, proiectele, membrii, panourile și crearea sarcinilor. Urmează fereastra sarcinii, cu stări și comentarii, lista cu filtre și actualizările live.
 
 ## Tehnologii
 
-React, Vite, Node.js, Express, Sequelize, MySQL, Google OAuth2.
+React, Vite, Node.js, Express, Sequelize, MySQL, Google OAuth2, Nager.Date. Lista completă a pachetelor: [dependencies.md](docs/dependencies.md).
 
 ## Instalare
 
@@ -72,8 +72,11 @@ Testul de încărcare și rularea în mod producție se adaugă la M3.
 | [requirements.md](docs/requirements.md) | roluri, reguli, fluxuri și criterii de acceptare |
 | [architecture.md](docs/architecture.md) | componente, schema bazei, API, securitate |
 | [adr/](docs/adr/) | deciziile importante și alternativele |
-| [projects-members.md](docs/projects-members.md) | API-ul pentru proiecte și membri, testare în Yaak |
+| [packages/](docs/packages/) | dovezile și demonstrația pentru pachetele RTM și STA |
+| [projects-members.md](docs/projects-members.md) | API-ul și paginile pentru proiecte și membri, testare în Yaak |
 | [testing.md](docs/testing.md) | testele, coverage și planul de teste |
 | [capacity.md](docs/capacity.md) | modelul de sarcină și testul de încărcare |
 | [merges.md](docs/merges.md) | ce a adus fiecare ramură din M3 și de ce |
+| [dependencies.md](docs/dependencies.md) | ce face fiecare pachet folosit |
+| [ai-usage.md](docs/ai-usage.md) | cum am folosit instrumentele AI |
 | [db-schema.sql](docs/db-schema.sql) | crearea bazei de date |

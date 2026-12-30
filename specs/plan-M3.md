@@ -77,6 +77,7 @@ front-end/
     ├── components/           # Layout, ProtectedRoute, UserProvider, Loading, ErrorMessage
     ├── hooks/
     │   ├── useUser.js        # utilizatorul logat (B)
+    │   ├── useAction.js      # o cerere în curs și eroarea ei (B)
     │   └── useProjectEvents.js   # conexiunea live (B)
     ├── lib/
     │   ├── api.js            # toate cererile către server (B)
@@ -142,7 +143,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 ### Etapa 1: pagini
 
-**`m3-panou` (A)** — **făcut (de verificat în browser înainte de PR)**
+**`m3-panou` (A)** — **făcut**
 - [x] cele 5 coloane, în ordinea și cu titlurile din baza de date
 - [x] cartonașul sarcinii: titlu, prioritate, responsabil, termen
 - [x] crearea unei sarcini
@@ -165,6 +166,7 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 - [ ] fereastra sarcinii: detalii, editare, asignare, ștergere
 - [ ] butoane doar pentru stările permise rolului
 - [ ] motiv obligatoriu la blocare, respingere și redeschidere
+- [ ] tasta Tab rămâne în fereastra „Sarcină nouă”; elementul `<dialog>` din `ConfirmDialog` rezolvă deja asta
 - [ ] comentarii și istoric, cu autor și oră
 
 *Gata când:* fluxul **U2** (creare → respingere → aprobare) merge cu două conturi.
@@ -175,6 +177,8 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 - [ ] `boardState.js`: funcții simple, fără React, care ignoră o versiune mai veche sau egală și nu readuc o sarcină deja ștearsă
 - [ ] teste Vitest pentru `boardState.js`: eveniment vechi, dublat, în ordine greșită, după ștergere
 - [ ] un semn vizibil: conectat sau se reconectează
+- [ ] „Încarcă mai multe” nu sare peste sarcini când altcineva a șters sau a mutat unele
+- [ ] la trecerea rapidă între panouri, răspunsul întârziat al celui vechi este ignorat
 - [ ] membru scos sau proiect șters: mesaj și întoarcere la `/projects`
 
 *De știut:* când fluxul se închide, browserul încearcă singur să se reconecteze. La un răspuns 404 sau 429 renunță definitiv, fără să ne spună motivul. Verificăm atunci cu `GET /projects/:projectId/details`: la 404 accesul s-a pierdut, altfel mai încercăm după câteva secunde.

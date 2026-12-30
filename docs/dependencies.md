@@ -1,6 +1,6 @@
 # Pachetele folosite
 
-Ce face fiecare pachet, în general și în proiectul nostru. Versiunile sunt cele instalate la 28 decembrie 2026.
+Ce face fiecare pachet, în general și în proiectul nostru. Versiunile sunt cele instalate la 31 decembrie 2026.
 
 Un pachet este cod scris de alții, descărcat cu `npm install` în `node_modules`. Lista stă în `package.json`, iar versiunile exacte în `package-lock.json`. Ambele fișiere se pun în git, `node_modules` nu.
 
@@ -51,9 +51,9 @@ Un pachet este cod scris de alții, descărcat cu `npm install` în `node_module
 
 | Pachet | În general | La noi |
 |---|---|---|
-| `react` 19.3.1 | construiește interfețe din componente | pagina de login și toate paginile care urmează |
+| `react` 19.3.1 | construiește interfețe din componente | toate paginile și componentele din `src/` |
 | `react-dom` 19.3.1 | afișează componentele React în browser | pornirea aplicației, în `main.jsx` |
-| `react-router-dom` 7.18.8 | schimbă paginile fără reîncărcarea site-ului | rutele din `App.jsx` și citirea lui `?error=` pe pagina de login |
+| `react-router-dom` 7.18.8 | schimbă paginile fără reîncărcarea site-ului | rutele din `App.jsx`, linkurile dintre pagini și valorile din adresă, de exemplu `?task=` |
 
 ### Dezvoltare
 

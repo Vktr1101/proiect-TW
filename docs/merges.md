@@ -74,7 +74,12 @@ Ambele merge-uri au mesajul „Merge etapa 1”. Ramurile au pornit din același
 
 **Cum am verificat:** în browser, pe calculator și pe ecran de telefon, cu 480 de sarcini pe panou, ca manager și ca membru. Lint-ul și build-ul trec.
 
-**Rămas de reparat:** fereastra „Sarcină nouă” se închide, cu tot cu textul scris, dacă selectezi text și dai drumul mouse-ului în afara ei.
+**Reparat după merge, direct pe `main`:** fereastra „Sarcină nouă” se închidea, cu tot cu textul scris, dacă selectai text și dădeai drumul mouse-ului în afara ei. Testul este în `front-end/e2e/board.spec.js`.
+
+**Rămas de reparat**
+- „Încarcă mai multe” poate sări peste sarcini, dacă altcineva a șters sau a mutat unele între timp (la `m3-timp-real`);
+- la trecerea foarte rapidă între două panouri poate rămâne afișat cel greșit (la `m3-timp-real`);
+- tasta Tab iese din fereastra „Sarcină nouă”, în pagina din spate (la `m3-sarcina`).
 
 ### 4. `m3-proiecte-membri`
 

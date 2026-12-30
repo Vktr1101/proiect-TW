@@ -299,7 +299,7 @@ Lasă comanda pornită și modifică o sarcină din Yaak: evenimentul trebuie s�
 | `% Lines` | linii executate |
 | `Uncovered Line #s` | liniile neatinse de niciun test |
 
-Rezultatul din 28 decembrie 2026: 95,64% statement și 90,56% branch (218/218 teste trecute, pe MySQL).
+Rezultatul din 31 decembrie 2026: 95,64% statement și 90,74% branch (218/218 teste trecute, pe MySQL).
 
 Varianta detaliată, cu liniile colorate, este în [folderul `coverage`](#folderul-coverage).
 
@@ -358,7 +358,7 @@ Structura din `coverage/back-end/` o copiază pe cea a codului: `routes/auth.js`
 |---|---:|---:|---|
 | `controllers` | 96,68% | 90,78% | regulile aplicației sunt testate aproape complet |
 | `models` | 100% | fără ramuri | procentul spune puțin: modelele sunt doar definiții, executate la pornire |
-| `config` | 92,78% | 89,62% | neatinse mai ales câteva ramuri din `events.js` |
+| `config` | 92,78% | 90,19% | neatinse mai ales câteva ramuri din `events.js` |
 | `server.js` | 73,68% | 50% | lipsește ruta `/reset` |
 | `routes` | 100% | 100% | include login-ul cu Google, simulat |
 
@@ -376,7 +376,7 @@ Structura din `coverage/back-end/` o copiază pe cea a codului: `routes/auth.js`
 | Login-ul cu serverele Google adevărate | cheile sau adresa de callback greșite se văd doar la un login manual |
 | Ruta `/reset` | mic; se comentează înainte de predare |
 
-Testele end-to-end acoperă deocamdată login-ul, proiectele și membrii. Drumul unei sarcini, conflictul, testul de încărcare și măsurătorile cu 20 de clienți se fac tot la M3.
+Testele end-to-end acoperă deocamdată login-ul, proiectele, membrii și crearea unei sarcini. Drumul unei sarcini, conflictul, testul de încărcare și măsurătorile cu 20 de clienți se fac tot la M3.
 
 ## Testele end-to-end (Playwright)
 
@@ -410,6 +410,7 @@ Baza `tw_db` nu este atinsă. **Nu rula Playwright și Vitest în același timp*
 | `e2e/helpers.js` | `loginAs(context, USERS.ana)` pentru login; `callApi(...)` pentru pregătirea datelor prin API |
 | `e2e/login.spec.js` | 4 teste: butonul Google, paginile protejate, două conturi în două browsere, deconectarea |
 | `e2e/project.spec.js` | 3 teste: fluxul U1, ce vede un `MEMBER`, ultimul manager |
+| `e2e/board.spec.js` | 1 test: crearea unei sarcini, fără ca fereastra să piardă textul scris |
 
 Testele nu trec prin Google: `loginAs` pune în browser un cookie semnat cu un secret folosit doar la teste. Serverul nu are nicio rută specială de login.
 
@@ -422,7 +423,7 @@ Testele nu trec prin Google: `loginAs` pune în browser un cookie semnat cu un s
 | Concurență | două editări cu aceeași versiune: una reușește, una primește 409 | Vitest | făcut |
 | Servicii externe | Google și Nager.Date simulate: răspuns bun, eroare, timeout | Vitest | făcut |
 | Timp real | acces, propagare și reconectare cu 20 de clienți | script Node | acces făcut; măsurători M3 |
-| End-to-end | o sarcină mutată într-un browser apare în celălalt | Playwright | login și proiecte făcute; restul M3 |
+| End-to-end | o sarcină mutată într-un browser apare în celălalt | Playwright | login, proiecte și crearea sarcinii făcute; restul M3 |
 | Încărcare | 10, 20 și 40 de utilizatori; vezi [capacity.md](capacity.md) | k6 | M3 |
 
 Fiecare invariantă din [requirements.md](requirements.md) trebuie să aibă cel puțin un test.

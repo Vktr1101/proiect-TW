@@ -12,7 +12,7 @@ Ce instrumente AI am folosit, cum am verificat rezultatele și câte un caz tehn
 | Student | Instrument | La ce l-a folosit |
 |---|---|---|
 | A | *de completat: numele instrumentului* | *de completat* |
-| B | Claude Code, în VS Code | planificare, cod de back-end, pagina de login, teste, căutarea erorilor, documentație |
+| B | Claude Code, în VS Code | planificare, cod de back-end, interfață (login, profil, proiecte, membri), teste, căutarea erorilor, documentație |
 
 ## 2. Cum lucrăm cu AI-ul
 
@@ -154,6 +154,7 @@ Nu sunt cazurile principale, dar arată că verificarea a continuat. Fiecare are
 | un membru scos din proiect chiar când primea o sarcină rămânea responsabilul ei | rândul proiectului se blochează cât timp se asignează | `task.test.js` |
 | o sarcină terminată se putea redeschide cu un responsabil care nu mai era în proiect | răspuns 422 `INVALID_ASSIGNEE` | `task.test.js` |
 | adresa de callback Google, deschisă fără `code`, oprea serverul după 5 secunde | nu se mai trimite un al doilea răspuns | `auth.test.js` |
+| fereastra „Sarcină nouă” se închidea și pierdea textul, dacă selecția cu mouse-ul ieșea din ea | se închide doar dacă apăsarea începe în afara ei | `e2e/board.spec.js` |
 
 ## 7. Unde găsești dovezile
 

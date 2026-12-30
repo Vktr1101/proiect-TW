@@ -82,7 +82,7 @@ Orice altă pereche dintre cele 25 posibile (5 × 5) este respinsă cu `422 INVA
 
 ## 4. Rezultate teste
 
-Rezultate din `npx vitest run --coverage`, pe MySQL (28 decembrie 2026): **176/176 teste trecute**, **90,98% statement** și **83,28% branch** pentru tot back-end-ul.
+Rezultate din `npx vitest run --coverage`, pe MySQL (31 decembrie 2026): **218/218 teste trecute**, **95,64% statement** și **90,74% branch** pentru tot back-end-ul.
 
 | Fișier test | Teste trecute | Observații |
 |---|---:|---|

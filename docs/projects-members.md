@@ -1,6 +1,6 @@
 # Proiecte și membri
 
-Ce face partea de back-end pentru proiecte și membri, unde este codul și cum se testează în Yaak.
+Rutele și paginile pentru proiecte și membri, unde este codul și cum se testează în Yaak.
 
 ## Rutele
 
@@ -37,6 +37,18 @@ Răspunsul 204 nu are conținut.
 | `change-role` | `{ "role": "MANAGER" }` | `role` obligatoriu |
 
 Câmpurile necunoscute și emoji-urile sunt respinse cu 400.
+
+## Paginile din interfață
+
+| Adresă | Ce poți face |
+|---|---|
+| `/projects` | vezi proiectele tale și creezi unul nou |
+| `/projects/:projectId` | vezi panourile și membrii; ca manager, le și gestionezi |
+
+- Un `MEMBER` vede aceleași informații, dar fără butoanele de manager.
+- Ștergerea, scoaterea unui membru și renunțarea la propriul rol de manager cer confirmare.
+- Dacă serverul refuză, motivul apare lângă formular sau în fereastra de confirmare.
+- După fiecare modificare, pagina recitește datele de pe server.
 
 ## Regulile protejate pe server
 
@@ -98,10 +110,23 @@ Ca să testezi rolurile, ai nevoie de două conturi Google, fiecare cu token-ul 
 | `config/errors.js` | forma comună a erorilor |
 | `config/validation.js` | regulile comune de validare |
 
+În `front-end/src/`:
+
+| Fișier | Rol |
+|---|---|
+| `pages/Projects/Projects.jsx` | lista și crearea proiectelor |
+| `pages/Project/Project.jsx` | pagina unui proiect; citește datele |
+| `pages/Project/ProjectBoards.jsx`, `ColumnsForm.jsx` | panourile și coloanele lor |
+| `pages/Project/ProjectMembers.jsx` | membrii și rolurile |
+| `components/ConfirmDialog/`, `components/NameForm.jsx` | fereastra de confirmare și formularul de nume |
+
 O cerere trece prin: `requireAuth` → `requireMember` → `requireManager` (unde e cazul) → controller → baza de date.
 
 ## Teste automate
 
-În `back-end/`, cu MySQL pornit: `npx vitest run --coverage`.
+- API-ul: în `back-end/`, `npx vitest run --coverage`.
+- Paginile: în `front-end/`, `npx playwright test project`.
 
-Ce face comanda, cum sunt structurate testele și ce verifică fiecare: [testing.md](testing.md).
+Ambele au nevoie de MySQL pornit și nu se rulează în același timp.
+
+Ce fac comenzile, cum sunt structurate testele și ce verifică fiecare: [testing.md](testing.md).

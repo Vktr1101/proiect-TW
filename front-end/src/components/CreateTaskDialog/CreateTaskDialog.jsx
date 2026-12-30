@@ -63,11 +63,12 @@ function CreateTaskDialog({ boardId, members, currentUser, isManager, onCreated,
     }
   }
 
+  // onMouseDown, nu onClick: altfel fereastra s-ar inchide si cand selectezi text si dai drumul afara
   return (
     <div
       className="dialog-backdrop"
       role="presentation"
-      onClick={(event) => {
+      onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) {
           onClose()
         }

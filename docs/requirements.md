@@ -29,10 +29,10 @@ Rolul este per proiect: aceeași persoană poate fi manager într-unul și membr
 | Cod | Cerință | Stare |
 |---|---|---|
 | F1 | Autentificare cu Google și logout | făcut |
-| F2 | Creare, modificare, ștergere proiecte | back-end făcut |
-| F3 | Gestionarea membrilor și a rolurilor | back-end făcut |
-| F4 | Panouri cu 5 coloane, câte una pentru fiecare stare | back-end făcut |
-| F5 | Sarcini cu responsabil, prioritate și termen-limită | back-end făcut |
+| F2 | Creare, modificare, ștergere proiecte | făcut |
+| F3 | Gestionarea membrilor și a rolurilor | făcut |
+| F4 | Panouri cu 5 coloane, câte una pentru fiecare stare | făcut |
+| F5 | Sarcini cu responsabil, prioritate și termen-limită | back-end făcut; în interfață: afișare și creare |
 | F6 | Filtrare, sortare și paginare a sarcinilor | back-end făcut |
 | F7 | Schimbarea stării după reguli (STA) | back-end făcut |
 | F8 | Comentarii la sarcini | back-end făcut |
