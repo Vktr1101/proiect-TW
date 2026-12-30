@@ -1,0 +1,57 @@
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  overflow-wrap: anywhere;
+}
+
+/* Pastreaza randurile scrise in descriere */
+.project-description {
+  white-space: pre-line;
+}
+
+.project-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.project-row > .form {
+  flex: 1 1 100%;
+}
+
+.member-name {
+  color: var(--text-h);
+}
+
+.member-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.member-fields .field:first-child {
+  flex: 1 1 240px;
+}
+
+.column-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.column-row .field {
+  flex: 1;
+  min-width: 0;
+}

@@ -150,12 +150,12 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 *Gata când:* un panou demo cu 300 de sarcini se deschide corect, iar o sarcină nouă apare în `TODO`.
 
-**`m3-proiecte-membri` (B)**
-- [ ] lista, crearea, modificarea și ștergerea proiectelor
-- [ ] adăugarea unui membru după email, schimbarea rolului, scoaterea
-- [ ] crearea, redenumirea și ștergerea panourilor; redenumirea și ordinea coloanelor
-- [ ] confirmare înainte de orice ștergere
-- [ ] mesaje clare pentru: persoană fără cont, ultimul manager, membru cu sarcini neterminate
+**`m3-proiecte-membri` (B)** — **făcut**
+- [x] lista, crearea, modificarea și ștergerea proiectelor
+- [x] adăugarea unui membru după email, schimbarea rolului, scoaterea
+- [x] crearea, redenumirea și ștergerea panourilor; redenumirea și ordinea coloanelor
+- [x] confirmare înainte de orice ștergere
+- [x] mesaje clare pentru: persoană fără cont, ultimul manager, membru cu sarcini neterminate
 
 *Gata când:* fluxul **U1** din [requirements.md](../docs/requirements.md) merge din browser, iar un `MEMBER` nu vede butoanele de manager.
 

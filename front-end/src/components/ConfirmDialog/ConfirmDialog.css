@@ -1,0 +1,23 @@
+.confirm-dialog {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 460px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(8, 6, 13, 0.55);
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}

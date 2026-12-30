@@ -376,7 +376,7 @@ Structura din `coverage/back-end/` o copiază pe cea a codului: `routes/auth.js`
 | Login-ul cu serverele Google adevărate | cheile sau adresa de callback greșite se văd doar la un login manual |
 | Ruta `/reset` | mic; se comentează înainte de predare |
 
-Testele end-to-end acoperă deocamdată doar login-ul. Drumul unei sarcini, conflictul, testul de încărcare și măsurătorile cu 20 de clienți se fac tot la M3.
+Testele end-to-end acoperă deocamdată login-ul, proiectele și membrii. Drumul unei sarcini, conflictul, testul de încărcare și măsurătorile cu 20 de clienți se fac tot la M3.
 
 ## Testele end-to-end (Playwright)
 
@@ -409,6 +409,7 @@ Baza `tw_db` nu este atinsă. **Nu rula Playwright și Vitest în același timp*
 | `e2e/config.js` | porturile, utilizatorii și secretul de test |
 | `e2e/helpers.js` | `loginAs(context, USERS.ana)` pentru login; `callApi(...)` pentru pregătirea datelor prin API |
 | `e2e/login.spec.js` | 4 teste: butonul Google, paginile protejate, două conturi în două browsere, deconectarea |
+| `e2e/project.spec.js` | 3 teste: fluxul U1, ce vede un `MEMBER`, ultimul manager |
 
 Testele nu trec prin Google: `loginAs` pune în browser un cookie semnat cu un secret folosit doar la teste. Serverul nu are nicio rută specială de login.
 
@@ -421,7 +422,7 @@ Testele nu trec prin Google: `loginAs` pune în browser un cookie semnat cu un s
 | Concurență | două editări cu aceeași versiune: una reușește, una primește 409 | Vitest | făcut |
 | Servicii externe | Google și Nager.Date simulate: răspuns bun, eroare, timeout | Vitest | făcut |
 | Timp real | acces, propagare și reconectare cu 20 de clienți | script Node | acces făcut; măsurători M3 |
-| End-to-end | o sarcină mutată într-un browser apare în celălalt | Playwright | login făcut; restul M3 |
+| End-to-end | o sarcină mutată într-un browser apare în celălalt | Playwright | login și proiecte făcute; restul M3 |
 | Încărcare | 10, 20 și 40 de utilizatori; vezi [capacity.md](capacity.md) | k6 | M3 |
 
 Fiecare invariantă din [requirements.md](requirements.md) trebuie să aibă cel puțin un test.
