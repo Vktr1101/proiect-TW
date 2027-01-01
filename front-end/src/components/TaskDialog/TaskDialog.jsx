@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { useHolidayWarning } from '../../hooks/useHolidayWarning.js'
 import { api } from '../../lib/api.js'
 import { STATUS_LABELS, getAllowedTransitions } from '../../lib/transitions.js'
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog.jsx'
+import ConflictDialog from '../ConflictDialog/ConflictDialog.jsx'
 import ErrorMessage from '../ErrorMessage.jsx'
 import Loading from '../Loading.jsx'
 import './TaskDialog.css'
@@ -63,6 +65,7 @@ const describeEvent = (event, statusLabel) => {
 // Fereastra unei sarcini: detalii, editare, stari (STA), comentarii si istoric
 function TaskDialog({
   taskId,
+  liveTask,
   columns,
   members,
   currentUser,
@@ -98,6 +101,11 @@ function TaskDialog({
   const [commentBody, setCommentBody] = useState('')
   const [commenting, setCommenting] = useState(false)
   const [commentError, setCommentError] = useState(null)
+
+  // Conflict 409 (U3) si avertisment sarbatoare legala (Nager.Date)
+  const [conflict, setConflict] = useState(null)
+  const [transitionConflictTask, setTransitionConflictTask] = useState(null)
+  const holiday = useHolidayWarning(dueDate)
 
   // Confirmare stergere
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
@@ -181,39 +189,86 @@ function TaskDialog({
     ? getAllowedTransitions({ status: task.status, isManager, isAssignee })
     : []
 
+  const isDirty = Boolean(task && (
+    title.trim() !== (task.title || '')
+    || (description.trim() || null) !== (task.description || null)
+    || priority !== (task.priority || 'MEDIUM')
+    || (dueDate || null) !== (task.dueDate || null)
+    || (canChangeAssignee && (assigneeId ? Number(assigneeId) : null) !== (task.assigneeId ?? null))
+  ))
+
+  // Daca sarcina se schimba live si utilizatorul NU editeaza, actualizam automat.
+  // Daca are modificari nesalvate, NU ii suprascriem textul (aratam un banner).
+  const hasNewerLiveTask = Boolean(
+    liveTask && task && liveTask.id === task.id && liveTask.version > task.version
+  )
+
+  useEffect(() => {
+    if (!hasNewerLiveTask || isDirty || conflict) {
+      return
+    }
+    const timer = setTimeout(() => {
+      setTask(liveTask)
+      syncForm(liveTask)
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [hasNewerLiveTask, isDirty, conflict, liveTask])
+
+  const buildLocalDraft = () => ({
+    title: title.trim(),
+    description: description.trim() || null,
+    priority,
+    dueDate: dueDate || null,
+    assigneeId: assigneeId ? Number(assigneeId) : null,
+  })
+
+  const buildDiffPayload = (baseTask, draft) => {
+    const payload = { version: baseTask.version }
+    if (draft.title !== baseTask.title) {
+      payload.title = draft.title
+    }
+    if (draft.description !== (baseTask.description || null)) {
+      payload.description = draft.description
+    }
+    if (draft.priority !== baseTask.priority) {
+      payload.priority = draft.priority
+    }
+    if (draft.dueDate !== (baseTask.dueDate || null)) {
+      payload.dueDate = draft.dueDate
+    }
+    if (canChangeAssignee && draft.assigneeId !== (baseTask.assigneeId ?? null)) {
+      payload.assigneeId = draft.assigneeId
+    }
+    return payload
+  }
+
+  const applyServerTask = async (serverTask, message = '') => {
+    setTask(serverTask)
+    syncForm(serverTask)
+    setConflict(null)
+    setTransitionConflictTask(null)
+    setSaveError(null)
+    setTransitionError(null)
+    if (message) {
+      setSaveMessage(message)
+    }
+    onTaskUpdated(serverTask)
+    await refreshHistory()
+  }
+
   const handleSave = async (event) => {
     event.preventDefault()
     if (!task) {
       return
     }
 
-    const trimmedTitle = title.trim()
-    if (!trimmedTitle) {
+    const draft = buildLocalDraft()
+    if (!draft.title) {
       setSaveError({ message: 'Titlul este obligatoriu.' })
       return
     }
 
-    const payload = { version: task.version }
-    const nextDescription = description.trim() || null
-    const nextDueDate = dueDate || null
-    const nextAssigneeId = assigneeId ? Number(assigneeId) : null
-
-    if (trimmedTitle !== task.title) {
-      payload.title = trimmedTitle
-    }
-    if (nextDescription !== (task.description || null)) {
-      payload.description = nextDescription
-    }
-    if (priority !== task.priority) {
-      payload.priority = priority
-    }
-    if (nextDueDate !== (task.dueDate || null)) {
-      payload.dueDate = nextDueDate
-    }
-    if (canChangeAssignee && nextAssigneeId !== (task.assigneeId ?? null)) {
-      payload.assigneeId = nextAssigneeId
-    }
-
+    const payload = buildDiffPayload(task, draft)
     if (Object.keys(payload).length === 1) {
       setSaveMessage('Nu există modificări de salvat.')
       setSaveError(null)
@@ -225,13 +280,47 @@ function TaskDialog({
     setSaveMessage('')
     try {
       const updated = await api.patch(`/tasks/${task.id}/update`, payload)
+      setConflict(null)
       setTask(updated)
       syncForm(updated)
       setSaveMessage('Modificările au fost salvate.')
       onTaskUpdated(updated)
       await refreshHistory()
     } catch (err) {
-      setSaveError(err)
+      if (err.status === 409 && err.code === 'VERSION_CONFLICT' && err.details?.task) {
+        setConflict({ serverTask: err.details.task, localDraft: draft })
+      } else {
+        setSaveError(err)
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleKeepMine = async () => {
+    if (!conflict) {
+      return
+    }
+    const { serverTask, localDraft } = conflict
+    const payload = buildDiffPayload(serverTask, localDraft)
+
+    if (Object.keys(payload).length === 1) {
+      await applyServerTask(serverTask, 'Modificările tale coincideau cu versiunea nouă.')
+      return
+    }
+
+    setSaving(true)
+    setSaveError(null)
+    setSaveMessage('')
+    try {
+      const updated = await api.patch(`/tasks/${serverTask.id}/update`, payload)
+      await applyServerTask(updated, 'Modificările tale au fost salvate peste noua versiune.')
+    } catch (err) {
+      if (err.status === 409 && err.code === 'VERSION_CONFLICT' && err.details?.task) {
+        setConflict({ serverTask: err.details.task, localDraft })
+      } else {
+        setSaveError(err)
+      }
     } finally {
       setSaving(false)
     }
@@ -274,12 +363,18 @@ function TaskDialog({
       }
       const updated = await api.post(`/tasks/${task.id}/change-status`, body)
       setTask(updated)
-      syncForm(updated)
+      if (!isDirty) {
+        syncForm(updated)
+      }
       setPendingTransition(null)
+      setTransitionConflictTask(null)
       setReason('')
       onTaskUpdated(updated)
       await refreshHistory()
     } catch (err) {
+      if (err.status === 409 && err.code === 'VERSION_CONFLICT' && err.details?.task) {
+        setTransitionConflictTask(err.details.task)
+      }
       setTransitionError(err)
     } finally {
       setTransitioning(false)
@@ -387,6 +482,34 @@ function TaskDialog({
 
         {!loading && !loadError && task && (
           <div className="task-dialog-body">
+            {hasNewerLiveTask && isDirty && !conflict && (
+              <div className="task-live-banner" role="status">
+                <span>
+                  Sarcina a fost actualizată de altcineva (acum <strong>v{liveTask.version}</strong>).
+                  Textul tău nesalvat nu a fost înlocuit.
+                </span>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => applyServerTask(liveTask, 'Ai încărcat versiunea nouă.')}
+                >
+                  Preia versiunea nouă
+                </button>
+              </div>
+            )}
+
+            {conflict && (
+              <ConflictDialog
+                serverTask={conflict.serverTask}
+                localDraft={conflict.localDraft}
+                members={members}
+                busy={saving}
+                onUseServer={() => applyServerTask(conflict.serverTask, 'Ai încărcat versiunea nouă.')}
+                onKeepMine={handleKeepMine}
+                onCancel={() => setConflict(null)}
+              />
+            )}
+
             {task.statusReason && (
               <div className="task-reason-banner" role="note">
                 <strong>Motiv ({statusLabel(task.status)}):</strong> {task.statusReason}
@@ -398,6 +521,19 @@ function TaskDialog({
                 <section className="task-section" aria-label="Stare și tranziții">
                   <h3>Schimbă starea</h3>
                   <ErrorMessage error={transitionError} />
+
+                  {transitionConflictTask && (
+                    <div className="task-live-banner" role="status">
+                      <span>Versiunea curentă de pe server este <strong>v{transitionConflictTask.version}</strong> ({statusLabel(transitionConflictTask.status)}).</span>
+                      <button
+                        type="button"
+                        className="button"
+                        onClick={() => applyServerTask(transitionConflictTask, 'Ai încărcat versiunea nouă.')}
+                      >
+                        Încarcă versiunea nouă
+                      </button>
+                    </div>
+                  )}
 
                   {allowedTransitions.length === 0 ? (
                     <p className="task-empty-text">Nu există tranziții disponibile pentru rolul tău în această stare.</p>
@@ -524,6 +660,13 @@ function TaskDialog({
                         />
                       </label>
                     </div>
+
+                    {holiday && (
+                      <p className="task-holiday-warning" role="note">
+                        Atenție: termenul-limită cade într-o sărbătoare legală (<strong>{holiday.localName}</strong>).
+                        Poți salva sarcina în continuare.
+                      </p>
+                    )}
 
                     <label className="field">
                       Responsabil

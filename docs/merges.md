@@ -12,6 +12,7 @@ Ce a adus fiecare ramură în `main` și de ce am unit-o. Ramurile și ordinea l
 | 2 | 29.12.2026 | `m3-e2e-pregatire` | `3389800` | testele end-to-end cu Playwright |
 | 3 | 31.12.2026 | `m3-panou` | `ad23fa8` | panoul cu 5 coloane și crearea sarcinilor |
 | 4 | 31.12.2026 | `m3-proiecte-membri` | `e5bcc6c` | paginile pentru proiecte, membri și panouri |
+| 5 | 01.01.2027 | `m3-sarcina` | `54bc235` | fereastra sarcinii, tranziții STA, comentarii, istoric și `Tab` în „Sarcină nouă” |
 
 ## Etapa 0: pregătire
 
@@ -96,6 +97,27 @@ Ambele merge-uri au mesajul „Merge etapa 1”. Ramurile au pornit din același
 - Împreună cu panoul, leagă aplicația de la login până la sarcini, fără adrese scrise de mână.
 
 **Cum am verificat:** pe `main`, după ambele merge-uri, `npm run lint` nu dă erori și `npx playwright test` trece pe MySQL, 7 din 7 teste.
+
+## Etapa 2: colaborare
+
+### 5. `m3-sarcina`
+
+**Commit-uri:** `db71dc3` Implementare panou sarcini (PR #1, merge `54bc235`)
+
+**Ce făcea ramura**
+- `lib/transitions.js`: oglinda tabelului de tranziții STA din back-end, folosită doar pentru butoanele din interfață;
+- fereastra sarcinii (`TaskDialog`, deschisă cu `?task=:taskId`): detalii, editare, asignare, preluare sarcină liberă și ștergere cu `ConfirmDialog`;
+- butoane doar pentru tranzițiile permise rolului, dezactivarea pornirii fără responsabil și motiv obligatoriu la blocare, respingere și redeschidere;
+- comentarii și istoric cu actor, acțiune/motiv și oră;
+- actualizarea imediată a coloanelor și contoarelor de pe panou;
+- `CreateTaskDialog` trecut pe `<dialog>` nativ cu `showModal()`, ca tasta `Tab` să rămână în fereastră.
+
+**De ce i-am dat merge**
+- Îndeplinește cerințele din plan pentru `m3-sarcina` (pachetul STA în interfață, fluxul **U2**).
+- Rezolvă problema cu tasta `Tab` rămasă de la `m3-panou`.
+- `m3-conflict-sarbatori` și `m3-e2e` se bazează pe fereastra sarcinii.
+
+**Cum am verificat:** `npm run lint` (0 erori, 0 avertismente) și `npm run build` au trecut.
 
 ## Cum adăugăm un merge nou
 
