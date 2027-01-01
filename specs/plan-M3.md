@@ -185,10 +185,10 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 *Gata când:* o modificare apare în a doua fereastră fără refresh, iar după oprirea și repornirea serverului panoul ajunge singur la zi. Fluxul **U4** merge.
 
-**`m3-conflict-sarbatori` (A)**
-- [ ] la 409: versiunea nouă și textul scris de utilizator apar alăturat, iar el alege ce păstrează
-- [ ] dacă sarcina se schimbă live cât timp o editezi, textul tău nu este înlocuit
-- [ ] avertisment când termenul cade într-o sărbătoare; dacă Nager.Date nu răspunde, sarcina se salvează normal
+**`m3-conflict-sarbatori` (A)** — **făcut (de verificat în browser înainte de PR)**
+- [x] la 409: versiunea nouă și textul scris de utilizator apar alăturat, iar el alege ce păstrează
+- [x] dacă sarcina se schimbă live cât timp o editezi, textul tău nu este înlocuit
+- [x] avertisment când termenul cade într-o sărbătoare; dacă Nager.Date nu răspunde, sarcina se salvează normal
 
 *Gata când:* fluxul **U3** merge în două ferestre și nu se pierde niciun text.
 

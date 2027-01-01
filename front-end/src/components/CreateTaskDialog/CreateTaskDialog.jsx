@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useHolidayWarning } from '../../hooks/useHolidayWarning.js'
 import { api } from '../../lib/api.js'
 import ErrorMessage from '../ErrorMessage.jsx'
 import './CreateTaskDialog.css'
@@ -13,6 +14,7 @@ function CreateTaskDialog({ boardId, members, currentUser, isManager, onCreated,
   const [assigneeId, setAssigneeId] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+  const holiday = useHolidayWarning(dueDate)
 
   // showModal blocheaza restul paginii si tine focusul (Tab) in fereastra
   useEffect(() => {
@@ -142,6 +144,13 @@ function CreateTaskDialog({ boardId, members, currentUser, isManager, onCreated,
               />
             </label>
           </div>
+
+          {holiday && (
+            <p className="dialog-holiday-warning" role="note">
+              Atenție: termenul-limită cade într-o sărbătoare legală (<strong>{holiday.localName}</strong>).
+              Poți salva sarcina în continuare.
+            </p>
+          )}
 
           <label className="field">
             Responsabil

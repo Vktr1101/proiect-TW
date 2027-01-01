@@ -30,6 +30,11 @@ function Board() {
   const [createOpen, setCreateOpen] = useState(false)
 
   const selectedTaskId = searchParams.get('task')
+  const liveSelectedTask = selectedTaskId
+    ? Object.values(columnsState)
+      .flatMap((col) => col.items)
+      .find((item) => String(item.id) === String(selectedTaskId)) || null
+    : null
 
   const fetchColumn = useCallback(async (status, page = 1) => {
     const query = new URLSearchParams({
@@ -341,6 +346,7 @@ function Board() {
         <TaskDialog
           key={selectedTaskId}
           taskId={selectedTaskId}
+          liveTask={liveSelectedTask}
           columns={board.columns}
           members={members}
           currentUser={user}
