@@ -34,18 +34,6 @@
   gap: 8px;
 }
 
-.board-task-notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.9rem;
-}
-
 /* Pe ecrane mici, coloanele se deruleaza orizontal */
 .board-columns {
   display: flex;

@@ -162,12 +162,12 @@ Etapele merg una după alta. În aceeași etapă, A și B lucrează în paralel.
 
 ### Etapa 2: colaborare
 
-**`m3-sarcina` (A), pachetul STA**
-- [ ] fereastra sarcinii: detalii, editare, asignare, ștergere
-- [ ] butoane doar pentru stările permise rolului
-- [ ] motiv obligatoriu la blocare, respingere și redeschidere
-- [ ] tasta Tab rămâne în fereastra „Sarcină nouă”; elementul `<dialog>` din `ConfirmDialog` rezolvă deja asta
-- [ ] comentarii și istoric, cu autor și oră
+**`m3-sarcina` (A), pachetul STA** — **făcut (de verificat în browser înainte de PR)**
+- [x] fereastra sarcinii: detalii, editare, asignare, ștergere
+- [x] butoane doar pentru stările permise rolului
+- [x] motiv obligatoriu la blocare, respingere și redeschidere
+- [x] tasta Tab rămâne în fereastra „Sarcină nouă”; elementul `<dialog>` din `ConfirmDialog` rezolvă deja asta
+- [x] comentarii și istoric, cu autor și oră
 
 *Gata când:* fluxul **U2** (creare → respingere → aprobare) merge cu două conturi.
 
