@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../../lib/api.js'
 import ErrorMessage from '../ErrorMessage.jsx'
 import './CreateTaskDialog.css'
 
 // Fereastra pentru crearea unei sarcini noi (apare in coloana TODO)
 function CreateTaskDialog({ boardId, members, currentUser, isManager, onCreated, onClose }) {
+  const dialogRef = useRef(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState('MEDIUM')
@@ -13,15 +14,19 @@ function CreateTaskDialog({ boardId, members, currentUser, isManager, onCreated,
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
+  // showModal blocheaza restul paginii si tine focusul (Tab) in fereastra
   useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !saving) {
-        onClose()
-      }
+    const dialog = dialogRef.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+
+  const handleCancel = (event) => {
+    event.preventDefault()
+    if (!saving) {
+      onClose()
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose, saving])
+  }
 
   // Serverul decide permisiunile; interfata arata doar optiunile permise rolului
   const assignableMembers = isManager
@@ -65,16 +70,18 @@ function CreateTaskDialog({ boardId, members, currentUser, isManager, onCreated,
 
   // onMouseDown, nu onClick: altfel fereastra s-ar inchide si cand selectezi text si dai drumul afara
   return (
-    <div
-      className="dialog-backdrop"
-      role="presentation"
+    <dialog
+      ref={dialogRef}
+      className="dialog-panel create-task-dialog"
+      aria-labelledby="create-task-title"
+      onCancel={handleCancel}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) {
           onClose()
         }
       }}
     >
-      <div className="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="create-task-title">
+      <div className="dialog-inner">
         <div className="dialog-header">
           <h2 id="create-task-title">Sarcină nouă</h2>
           <button type="button" className="button" onClick={onClose} disabled={saving} aria-label="Închide">
@@ -162,7 +169,7 @@ function CreateTaskDialog({ boardId, members, currentUser, isManager, onCreated,
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   )
 }
 

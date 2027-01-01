@@ -4,6 +4,7 @@ import CreateTaskDialog from '../../components/CreateTaskDialog/CreateTaskDialog
 import ErrorMessage from '../../components/ErrorMessage.jsx'
 import Loading from '../../components/Loading.jsx'
 import TaskCard from '../../components/TaskCard/TaskCard.jsx'
+import TaskDialog from '../../components/TaskDialog/TaskDialog.jsx'
 import { useUser } from '../../hooks/useUser.js'
 import { api } from '../../lib/api.js'
 import './Board.css'
@@ -175,6 +176,74 @@ function Board() {
     setSearchParams(next)
   }
 
+  const handleCloseTask = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('task')
+    setSearchParams(next)
+  }
+
+  const handleTaskUpdated = (updated) => {
+    setColumnsState((prev) => {
+      const next = { ...prev }
+      let previousStatus = null
+
+      for (const [status, col] of Object.entries(prev)) {
+        const exists = col.items.some((item) => item.id === updated.id)
+        if (exists) {
+          previousStatus = status
+          if (status === updated.status) {
+            next[status] = {
+              ...col,
+              items: col.items.map((item) => (item.id === updated.id ? updated : item)),
+            }
+          } else {
+            next[status] = {
+              ...col,
+              items: col.items.filter((item) => item.id !== updated.id),
+              total: Math.max(0, col.total - 1),
+            }
+          }
+        }
+      }
+
+      if (previousStatus && previousStatus !== updated.status) {
+        const target = next[updated.status] || { items: [], total: 0, page: 1, loadingMore: false, error: null }
+        const alreadyInTarget = target.items.some((item) => item.id === updated.id)
+        next[updated.status] = {
+          ...target,
+          items: alreadyInTarget
+            ? target.items.map((item) => (item.id === updated.id ? updated : item))
+            : [updated, ...target.items],
+          total: alreadyInTarget ? target.total : target.total + 1,
+        }
+      }
+
+      return next
+    })
+  }
+
+  const handleTaskDeleted = (deleted) => {
+    setColumnsState((prev) => {
+      const col = prev[deleted.status]
+      if (!col) {
+        return prev
+      }
+      const hadItem = col.items.some((item) => item.id === deleted.id)
+      if (!hadItem) {
+        return prev
+      }
+      return {
+        ...prev,
+        [deleted.status]: {
+          ...col,
+          items: col.items.filter((item) => item.id !== deleted.id),
+          total: Math.max(0, col.total - 1),
+        },
+      }
+    })
+    handleCloseTask()
+  }
+
   if (loading) {
     return <Loading text="Se încarcă panoul..." />
   }
@@ -208,23 +277,6 @@ function Board() {
           </button>
         </div>
       </div>
-
-      {selectedTaskId && (
-        <div className="board-task-notice" role="status">
-          <span>Sarcina selectată: #{selectedTaskId} (fereastra de detalii se adaugă pe ramura <code>m3-sarcina</code>).</span>
-          <button
-            type="button"
-            className="button"
-            onClick={() => {
-              const next = new URLSearchParams(searchParams)
-              next.delete('task')
-              setSearchParams(next)
-            }}
-          >
-            Închide
-          </button>
-        </div>
-      )}
 
       <div className="board-columns" role="region" aria-label="Coloanele panoului">
         {board.columns.map((column) => {
@@ -282,6 +334,20 @@ function Board() {
           isManager={board.role === 'MANAGER'}
           onCreated={handleTaskCreated}
           onClose={() => setCreateOpen(false)}
+        />
+      )}
+
+      {selectedTaskId && (
+        <TaskDialog
+          key={selectedTaskId}
+          taskId={selectedTaskId}
+          columns={board.columns}
+          members={members}
+          currentUser={user}
+          isManager={board.role === 'MANAGER'}
+          onTaskUpdated={handleTaskUpdated}
+          onTaskDeleted={handleTaskDeleted}
+          onClose={handleCloseTask}
         />
       )}
     </section>
